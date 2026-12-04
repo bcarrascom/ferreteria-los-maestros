@@ -1,12 +1,15 @@
-# Lo que no entra a la imagen de nginx (el Dockerfile está en despliegue/nginx/ y compila desde aquí)
-node_modules/
-dist/
-coverage/
+# Contexto de la imagen de nginx = raíz del monorepo (el Dockerfile está en despliegue/nginx/).
+# Solo necesita frontend/ y despliegue/nginx/: el resto no se envía a Docker.
+backend/
+**/node_modules/
+**/dist/
+**/coverage/
+**/target/
 .git/
 .vscode/
 .idea/
-.env
-despliegue/.env
+.claude/
+**/.env
 *.pem
 *.key
 CLAUDE.md
