@@ -1,7 +1,6 @@
 # Ferretería Los Maestros: los 3 microservicios, MySQL y nginx (front + proxy de la API).
 # Se ejecuta desde esta carpeta:  docker compose up -d --build
-# Los 4 repos van uno al lado del otro (CLAUDE.md §5.1). Si una carpeta se llama distinto,
-# se cambia con USUARIOS_DIR, CATALOGO_DIR o VENTAS_DIR en el .env.
+# Monorepo: el front está en ../frontend y cada microservicio en ../backend/<servicio>.
 # Los secretos salen del archivo .env de esta carpeta, que no se sube al repo (ver .env.example).
 
 services:
@@ -24,7 +23,7 @@ services:
     restart: unless-stopped
 
   ms-usuarios:
-    build: ${USUARIOS_DIR:-../../ferreteria-ms-usuarios}
+    build: ../backend/ms-usuarios
     environment:
       DB_HOST: mysql
       DB_PORT: "3306"
@@ -42,7 +41,7 @@ services:
     restart: unless-stopped
 
   ms-catalogo:
-    build: ${CATALOGO_DIR:-../../ferreteria-ms-catalogo}
+    build: ../backend/ms-catalogo
     environment:
       DB_HOST: mysql
       DB_PORT: "3306"
@@ -59,7 +58,7 @@ services:
     restart: unless-stopped
 
   ms-ventas:
-    build: ${VENTAS_DIR:-../../ferreteria-ms-ventas}
+    build: ../backend/ms-ventas
     environment:
       DB_HOST: mysql
       DB_PORT: "3306"
@@ -79,7 +78,7 @@ services:
     restart: unless-stopped
 
   nginx:
-    # La imagen compila el front (npm run build) y lo sirve junto con el proxy de /api/v1
+    # La imagen compila el front (frontend/, npm run build) y lo sirve junto con el proxy de /api/v1
     build:
       context: ..
       dockerfile: despliegue/nginx/Dockerfile

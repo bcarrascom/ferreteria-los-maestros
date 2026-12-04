@@ -1,9 +1,9 @@
-# Etapa 1: compila el front con Node (el contexto es la raíz del repo del front)
+# Etapa 1: compila el front con Node (el contexto es la raíz del monorepo; el front está en frontend/)
 FROM node:24-alpine AS build
 WORKDIR /app
-COPY package.json package-lock.json ./
+COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
-COPY . .
+COPY frontend/ .
 RUN npm run build
 
 # Etapa 2: nginx sirve el build y hace de proxy hacia los microservicios (sin Node ni código fuente)
