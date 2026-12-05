@@ -25,3 +25,13 @@ coverage
 *.sw?
 # Secretos del despliegue (docker compose)
 .env
+
+# Backend (Maven)
+target/
+*.class
+.mvn/wrapper/maven-wrapper.jar
+
+# Instrucciones locales del agente (Claude Code): no se suben al repo
+CLAUDE.md
+CLAUDE.local.md
+.claude/

@@ -2,6 +2,8 @@
 
 Levanta el sistema completo con Docker Compose: MySQL, los 3 microservicios y nginx.
 
+Guía paso a paso para AWS Academy Learner Lab: [GUIA-AWS-LEARNER-LAB.md](GUIA-AWS-LEARNER-LAB.md).
+
 ```
 Navegador ──> nginx :80 ──┬── /                                     → front (build de Vite)
                           ├── /api/v1/auth, /api/v1/usuarios        → ms-usuarios :8081
@@ -47,20 +49,18 @@ sudo mkswap /swapfile && sudo swapon /swapfile
 echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 ```
 
-### 3. Repos, uno al lado del otro
+### 3. Repositorio
+
+Front y backend viven en el mismo repositorio (`frontend/` y `backend/ms-*`): basta un clone.
 
 ```bash
-mkdir ~/ferreteria && cd ~/ferreteria
-git clone https://github.com/bcarrascom/ferreteria-los-maestros.git
-git clone https://github.com/<usuario>/ferreteria-ms-usuarios.git
-git clone https://github.com/bcarrascom/ferreteria-ms-catalogo.git
-git clone https://github.com/<usuario>/ferreteria-ms-ventas.git
+git clone https://github.com/bcarrascom/ferreteria-los-maestros.git ~/ferreteria-los-maestros
 ```
 
 ### 4. Variables
 
 ```bash
-cd ferreteria-los-maestros/despliegue
+cd ~/ferreteria-los-maestros/despliegue
 cp .env.example .env
 nano .env
 ```
@@ -92,13 +92,13 @@ docker compose up -d --build mysql ms-usuarios ms-catalogo nginx
 | `http://<ip>:8083/swagger-ui.html` | Swagger de ms-ventas |
 | `http://<ip>/api/v1/interno/stock/descuento` | 404 (no se publica) |
 
-Después, los flujos de CLAUDE.md §12.2: login con los 3 roles, compra de invitado y de cliente, stock que baja y anulación de una orden.
+Después, los flujos principales: login con los 3 roles, compra de invitado y de cliente, stock que baja y anulación de una orden.
 
 ### Actualizar después de un cambio
 
 ```bash
-cd ~/ferreteria/ferreteria-ms-catalogo && git pull      # o el repo que cambió
-cd ~/ferreteria/ferreteria-los-maestros/despliegue
+cd ~/ferreteria-los-maestros && git pull
+cd despliegue
 docker compose up -d --build
 ```
 
@@ -106,4 +106,4 @@ Los datos de MySQL quedan en el volumen `mysql-datos`. `docker compose down` los
 
 ## En local (para probar antes de subir)
 
-Igual que en el EC2, desde esta carpeta, con Docker Desktop abierto. Si tu carpeta de un servicio no se llama como en el contrato, se indica en el `.env`, por ejemplo `CATALOGO_DIR=../..`. Si el puerto 80 está ocupado, cambiar `"80:80"` por `"8080:80"` y entrar a `http://localhost:8080`.
+Igual que en el EC2, desde esta carpeta, con Docker Desktop abierto. Si el puerto 80 está ocupado, cambiar `"80:80"` por `"8080:80"` y entrar a `http://localhost:8080`.
