@@ -1,8 +1,8 @@
 import { Alert } from "react-bootstrap";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import InsigniaEstado from "../components/InsigniaEstado";
+import TablaItemsBoleta from "../components/TablaItemsBoleta";
 import { formatearFecha } from "../utils/boletas";
-import { formatearPrecio } from "../utils/precio";
 
 // Comprobante de la compra. La boleta llega desde Checkout en el state de la navegación
 // (navigate("/compra/exitosa", { state: { boleta } })). Todos los precios y el total son los que
@@ -49,37 +49,7 @@ function CompraExitosa() {
 
         <section className="col-12 col-lg-8" aria-labelledby="titulo-detalle-boleta">
           <h2 id="titulo-detalle-boleta" className="h5">Detalle</h2>
-          <div className="table-responsive">
-            <table className="table align-middle">
-              <thead>
-                <tr>
-                  <th scope="col">Producto</th>
-                  <th scope="col" className="text-end">Precio unitario</th>
-                  <th scope="col" className="text-end">Cantidad</th>
-                  <th scope="col" className="text-end">Subtotal</th>
-                </tr>
-              </thead>
-              <tbody>
-                {boleta.items.map((item) => (
-                  <tr key={item.codigo}>
-                    <td>
-                      {item.nombre}
-                      <span className="d-block small text-body-secondary">{item.codigo}</span>
-                    </td>
-                    <td className="text-end">{formatearPrecio(item.precioUnitario)}</td>
-                    <td className="text-end">{item.cantidad}</td>
-                    <td className="text-end">{formatearPrecio(item.subtotal)}</td>
-                  </tr>
-                ))}
-              </tbody>
-              <tfoot>
-                <tr>
-                  <th scope="row" colSpan="3">Total</th>
-                  <td className="text-end fw-bold">{formatearPrecio(boleta.total)}</td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
+          <TablaItemsBoleta items={boleta.items} total={boleta.total} />
         </section>
       </div>
 
