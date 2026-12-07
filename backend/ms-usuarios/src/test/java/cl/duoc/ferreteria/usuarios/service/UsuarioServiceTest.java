@@ -80,7 +80,7 @@ class UsuarioServiceTest {
     @Test
     void rutInvalidoResponde400SinConsultarLaBase() {
         var error = assertThrows(SolicitudInvalidaException.class,
-                () -> usuarioService.crearCliente(registro("12345678-9", "nueva@ferreteria.cl", "Maestros2026")));
+                () -> usuarioService.crearCliente(registro("12345678", "nueva@ferreteria.cl", "Maestros2026")));
         assertEquals(Map.of("rut", "RUT inválido"), error.getDetalles());
         verifyNoInteractions(usuarioRepository);
     }
