@@ -76,5 +76,5 @@ cl.duoc.ferreteria.ventas
 ├── exception/  NegocioException + subclases, ErrorRespuesta, ManejadorErrores
 ├── client/      CatalogoClient (RestClient → ms-catalogo)
 ├── config/      OpenApiConfig, RestClientConfig
-└── util/        ValidadorRut (módulo 11)
+└── util/        ValidadorRut (formato 12345678-5)
 ```
