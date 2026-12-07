@@ -1,5 +1,5 @@
 // Reglas del formulario de compra como invitado. Son las mismas que aplica ms-ventas
-// (nombre y correo obligatorios hasta 120 caracteres, RUT opcional con módulo 11).
+// (nombre y correo obligatorios hasta 120 caracteres, RUT opcional con formato 12345678-5).
 // En el front sirven para avisar antes de enviar: el backend vuelve a validar.
 import { esRutValido, normalizarRut } from "./rut";
 

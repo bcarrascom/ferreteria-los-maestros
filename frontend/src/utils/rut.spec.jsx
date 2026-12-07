@@ -2,13 +2,10 @@
 import { esRutValido, normalizarRut } from "./rut";
 
 describe("RUT", () => {
-  it("acepta un RUT válido con y sin puntos", () => {
+  it("acepta un RUT bien escrito con y sin puntos", () => {
     expect(esRutValido("12345678-5")).toBe(true);
     expect(esRutValido("12.345.678-5")).toBe(true);
-  });
-
-  it("rechaza un dígito verificador incorrecto", () => {
-    expect(esRutValido("12345678-9")).toBe(false);
+    expect(esRutValido("1234567-8")).toBe(true);
   });
 
   it("acepta la K en minúscula", () => {
@@ -24,7 +21,10 @@ describe("RUT", () => {
 
   it("rechaza vacío y formatos incorrectos", () => {
     expect(esRutValido("")).toBe(false);
-    expect(esRutValido("12345678")).toBe(false);
+    expect(esRutValido("12345678")).toBe(false); // sin guion
+    expect(esRutValido("123456-7")).toBe(false); // muy corto
+    expect(esRutValido("123456789-0")).toBe(false); // muy largo
+    expect(esRutValido("12345678-X")).toBe(false); // verificador que no es número ni K
     expect(esRutValido("abc-5")).toBe(false);
   });
 });

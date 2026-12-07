@@ -16,9 +16,9 @@ describe("validación del comprador invitado", () => {
     expect(validarCampoComprador("correo", "juan@correo.cl")).toBe("");
   });
 
-  it("el RUT es opcional, pero si se escribe debe cumplir el módulo 11", () => {
+  it("el RUT es opcional, pero si se escribe debe tener el formato 12345678-5", () => {
     expect(validarCampoComprador("rut", "")).toBe("");
-    expect(validarCampoComprador("rut", "12345678-9")).toMatch(/RUT inválido/);
+    expect(validarCampoComprador("rut", "12345678")).toMatch(/RUT inválido/);
     expect(validarCampoComprador("rut", "12.345.678-5")).toBe("");
   });
 

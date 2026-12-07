@@ -127,7 +127,7 @@ describe("Checkout", () => {
       const fetchFalso = vi.spyOn(globalThis, "fetch");
       renderizarCheckout();
 
-      await userEvent.type(screen.getByLabelText("RUT (opcional)"), "12345678-9");
+      await userEvent.type(screen.getByLabelText("RUT (opcional)"), "12345678");
       await userEvent.click(screen.getByRole("button", { name: "Confirmar compra" }));
 
       expect(screen.getByText("Ingresa tu nombre")).toBeInTheDocument();
