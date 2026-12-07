@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Alert, Form } from "react-bootstrap";
+import { Link, useLocation } from "react-router-dom";
 import { listarBoletas } from "../api/boletas";
 import InsigniaEstado from "../components/InsigniaEstado";
 import { ESTADOS_BOLETA, formatearFecha } from "../utils/boletas";
@@ -8,7 +9,10 @@ import { formatearPrecio } from "../utils/precio";
 // Lista de órdenes (boletas de ms-ventas) para ADMINISTRADOR y VENDEDOR.
 // El filtro se resuelve en el backend: GET /api/v1/boletas?estado=RECIBIDA.
 // Las boletas llegan ordenadas de la más nueva a la más antigua.
-function Ordenes() {
+// rutaBase ("/admin/ordenes" o "/vendedor/ordenes") arma el enlace al detalle de cada orden.
+function Ordenes({ rutaBase }) {
+  // Aviso que deja DetalleOrden al eliminar una orden (navigate con state)
+  const aviso = useLocation().state?.aviso;
   const [estado, setEstado] = useState("");      // "" = todos los estados
   const [boletas, setBoletas] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -62,6 +66,7 @@ function Ordenes() {
               <th scope="col">Cliente</th>
               <th scope="col" className="text-end">Total</th>
               <th scope="col">Estado</th>
+              <th scope="col">Acción</th>
             </tr>
           </thead>
           <tbody>
@@ -75,6 +80,12 @@ function Ordenes() {
                 </td>
                 <td className="text-end">{formatearPrecio(boleta.total)}</td>
                 <td><InsigniaEstado estado={boleta.estado} /></td>
+                <td>
+                  <Link to={`${rutaBase}/${boleta.id}`} className="btn btn-sm btn-outline-primary">
+                    {/* El lector de pantalla lee "Ver detalle de la orden 42"; en pantalla solo se ve "Ver detalle" */}
+                    Ver detalle{" "}<span className="visually-hidden">de la orden {boleta.id}</span>
+                  </Link>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -87,6 +98,7 @@ function Ordenes() {
     <section className="container py-5" aria-labelledby="titulo-ordenes">
       <h1 id="titulo-ordenes">Órdenes</h1>
       <p>Compras hechas en la tienda, de la más reciente a la más antigua.</p>
+      {aviso && <Alert variant="success">{aviso}</Alert>}
 
       <Form.Group className="mb-4 col-12 col-sm-6 col-lg-3" controlId="filtro-estado">
         <Form.Label>Filtrar por estado</Form.Label>

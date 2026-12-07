@@ -19,6 +19,7 @@ import AdminUsuarios from "./pages/AdminUsuarios";
 import GestionProductos from "./pages/GestionProductos";
 import ProductosVendedor from "./pages/ProductosVendedor";
 import Ordenes from "./pages/Ordenes";
+import DetalleOrden from "./pages/DetalleOrden";
 import NoEncontrada from "./pages/NoEncontrada";
 import RutaProtegida from "./components/RutaProtegida";
 import AvisoCatalogo from "./components/AvisoCatalogo";
@@ -291,7 +292,14 @@ function App() {
             path="/admin/ordenes"
             element={soloPara(
               ["ADMINISTRADOR"],
-              <Ordenes />
+              <Ordenes rutaBase="/admin/ordenes" />
+            )}
+          />
+          <Route
+            path="/admin/ordenes/:id"
+            element={soloPara(
+              ["ADMINISTRADOR"],
+              <DetalleOrden rutaBase="/admin/ordenes" puedeGestionar alCambiarStock={recargarProductos} />
             )}
           />
           {/* Ruta antigua de los pedidos de demostración: se redirige por si alguien la tenía guardada */}
@@ -318,7 +326,15 @@ function App() {
             path="/vendedor/ordenes"
             element={soloPara(
               ["VENDEDOR"],
-              <Ordenes />
+              <Ordenes rutaBase="/vendedor/ordenes" />
+            )}
+          />
+          {/* El vendedor solo consulta: sin puedeGestionar no ve los botones de estado ni eliminar */}
+          <Route
+            path="/vendedor/ordenes/:id"
+            element={soloPara(
+              ["VENDEDOR"],
+              <DetalleOrden rutaBase="/vendedor/ordenes" />
             )}
           />
           <Route path="/vendedor/pedidos" element={<Navigate to="/vendedor/ordenes" replace />} />

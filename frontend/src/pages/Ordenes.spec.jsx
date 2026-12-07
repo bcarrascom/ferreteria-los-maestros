@@ -26,10 +26,10 @@ function simularApi() {
   });
 }
 
-function renderizar() {
+function renderizar(state = null) {
   render(
-    <MemoryRouter>
-      <Ordenes />
+    <MemoryRouter initialEntries={[{ pathname: "/admin/ordenes", state }]}>
+      <Ordenes rutaBase="/admin/ordenes" />
     </MemoryRouter>
   );
 }
@@ -54,6 +54,23 @@ describe("Ordenes", () => {
     expect(within(fila).getByText("Juan Pérez")).toBeInTheDocument();
     expect(within(fila).getByText("$21.970")).toBeInTheDocument();
     expect(within(fila).getByText("Recibida")).toBeInTheDocument();
+  });
+
+  it("cada orden enlaza a su detalle usando la ruta base que recibe por props", async () => {
+    simularApi();
+    renderizar();
+
+    const fila = (await screen.findAllByRole("row"))[1];
+    expect(within(fila).getByRole("link", { name: "Ver detalle de la orden 42" }))
+      .toHaveAttribute("href", "/admin/ordenes/42");
+  });
+
+  it("muestra el aviso que deja el detalle al eliminar una orden", async () => {
+    simularApi();
+    renderizar({ aviso: "Se eliminó la orden N° 40." });
+
+    expect(screen.getByText("Se eliminó la orden N° 40.")).toBeInTheDocument();
+    await screen.findAllByRole("row");
   });
 
   it("al elegir un estado pide al backend solo esas órdenes", async () => {
