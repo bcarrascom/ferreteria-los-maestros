@@ -7,6 +7,8 @@ import PiePagina from "./components/PiePagina";
 import Catalogo from "./pages/Catalogo";
 import Carrito from "./pages/Carrito";
 import Checkout from "./pages/Checkout";
+import CompraExitosa from "./pages/CompraExitosa";
+import CompraFallida from "./pages/CompraFallida";
 import Inicio from "./pages/Inicio";
 import Acceso from "./pages/Acceso";
 import Registro from "./pages/Registro";
@@ -240,6 +242,8 @@ function App() {
               />
             )}
           />
+          <Route path="/compra/exitosa" element={<CompraExitosa />} />
+          <Route path="/compra/fallida" element={<CompraFallida />} />
 
           <Route
             path="/acceso"
