@@ -1,5 +1,5 @@
 import { startTransition, useCallback, useEffect, useState } from "react";
-import { Route, Routes, useNavigate } from "react-router-dom";
+import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import DetalleProducto from "./pages/DetalleProducto";
 import VolverArriba from "./components/VolverArriba";
 import Encabezado from "./components/Encabezado";
@@ -18,7 +18,7 @@ import PanelAdministrador from "./pages/PanelAdministrador";
 import AdminUsuarios from "./pages/AdminUsuarios";
 import GestionProductos from "./pages/GestionProductos";
 import ProductosVendedor from "./pages/ProductosVendedor";
-import PedidosVendedor from "./pages/PedidosVendedor";
+import Ordenes from "./pages/Ordenes";
 import NoEncontrada from "./pages/NoEncontrada";
 import RutaProtegida from "./components/RutaProtegida";
 import AvisoCatalogo from "./components/AvisoCatalogo";
@@ -288,12 +288,14 @@ function App() {
             )}
           />
           <Route
-            path="/admin/pedidos"
+            path="/admin/ordenes"
             element={soloPara(
               ["ADMINISTRADOR"],
-              <PedidosVendedor />
+              <Ordenes />
             )}
           />
+          {/* Ruta antigua de los pedidos de demostración: se redirige por si alguien la tenía guardada */}
+          <Route path="/admin/pedidos" element={<Navigate to="/admin/ordenes" replace />} />
 
           <Route
             path="/vendedor"
@@ -313,12 +315,13 @@ function App() {
             )}
           />
           <Route
-            path="/vendedor/pedidos"
+            path="/vendedor/ordenes"
             element={soloPara(
               ["VENDEDOR"],
-              <PedidosVendedor />
+              <Ordenes />
             )}
           />
+          <Route path="/vendedor/pedidos" element={<Navigate to="/vendedor/ordenes" replace />} />
 
           <Route path="*" element={<NoEncontrada />} />
         </Routes>

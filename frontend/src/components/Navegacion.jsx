@@ -27,7 +27,7 @@ function Navegacion({ cantidadCarrito, usuario, alCerrarSesion }) {
       {!usuario && <Nav.Link as={NavLink} to="/registro">Crear cuenta</Nav.Link>}
       {rol === "CLIENTE" && <Nav.Link as={NavLink} to="/cuenta">Mi cuenta</Nav.Link>}
       {esVendedor && <Nav.Link as={NavLink} to="/vendedor/productos">Productos</Nav.Link>}
-      {esVendedor && <Nav.Link as={NavLink} to="/vendedor/pedidos">Órdenes</Nav.Link>}
+      {esVendedor && <Nav.Link as={NavLink} to="/vendedor/ordenes">Órdenes</Nav.Link>}
       {rol === "ADMINISTRADOR" && <Nav.Link as={NavLink} to="/admin">Administración</Nav.Link>}
 
       {usuario && (

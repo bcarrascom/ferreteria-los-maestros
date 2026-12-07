@@ -264,11 +264,18 @@ describe("menú por rol", () => {
     renderizarApp("/vendedor");
 
     expect(menu().getByRole("link", { name: "Productos" })).toBeInTheDocument();
-    expect(menu().getByRole("link", { name: "Órdenes" })).toBeInTheDocument();
+    expect(menu().getByRole("link", { name: "Órdenes" })).toHaveAttribute("href", "/vendedor/ordenes");
     expect(menu().queryByRole("link", { name: "Inicio" })).not.toBeInTheDocument();
     expect(menu().queryByRole("link", { name: "Catálogo" })).not.toBeInTheDocument();
     expect(menu().queryByRole("link", { name: /carrito/i })).not.toBeInTheDocument();
     expect(menu().queryByRole("link", { name: "Administración" })).not.toBeInTheDocument();
+  });
+
+  it("la ruta antigua de pedidos lleva a las órdenes", () => {
+    conSesion("VENDEDOR");
+    renderizarApp("/vendedor/pedidos");
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Órdenes");
   });
 
   it("el administrador ve Administración y no el carrito", () => {

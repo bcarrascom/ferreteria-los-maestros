@@ -20,10 +20,10 @@ function PanelVendedor({ usuario, cantidadProductos }) {
         <div className="col-12 col-md-6">
           <article className="card h-100">
             <div className="card-body">
-              <h2 className="h5">Pedidos</h2>
-              <p>Consulta los pedidos de demostración.</p>
-              <Link to="/vendedor/pedidos" className="btn btn-outline-primary">
-                Ver pedidos
+              <h2 className="h5">Órdenes</h2>
+              <p>Revisa las compras de la tienda y su estado.</p>
+              <Link to="/vendedor/ordenes" className="btn btn-outline-primary">
+                Ver órdenes
               </Link>
             </div>
           </article>

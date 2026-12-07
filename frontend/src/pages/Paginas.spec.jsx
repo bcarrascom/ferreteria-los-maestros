@@ -3,7 +3,6 @@ import { MemoryRouter } from "react-router-dom";
 import AccesoRestringido from "./AccesoRestringido";
 import NoEncontrada from "./NoEncontrada";
 import PanelAdministrador from "./PanelAdministrador";
-import PedidosVendedor from "./PedidosVendedor";
 
 function renderizar(elemento) {
   render(<MemoryRouter>{elemento}</MemoryRouter>);
@@ -21,10 +20,9 @@ describe("páginas simples", () => {
     expect(screen.getByText("85 productos en el catálogo")).toBeInTheDocument();
   });
 
-  it("PedidosVendedor lista los pedidos de demostración", () => {
-    renderizar(<PedidosVendedor />);
-    // 1 fila de encabezado + 3 pedidos
-    expect(screen.getAllByRole("row")).toHaveLength(4);
+  it("PanelAdministrador lleva a las órdenes reales", () => {
+    renderizar(<PanelAdministrador cantidadProductos={85} />);
+    expect(screen.getByRole("link", { name: "Ver órdenes" })).toHaveAttribute("href", "/admin/ordenes");
   });
 });
 
