@@ -6,6 +6,7 @@ import Encabezado from "./components/Encabezado";
 import PiePagina from "./components/PiePagina";
 import Catalogo from "./pages/Catalogo";
 import Carrito from "./pages/Carrito";
+import Checkout from "./pages/Checkout";
 import Inicio from "./pages/Inicio";
 import Acceso from "./pages/Acceso";
 import Registro from "./pages/Registro";
@@ -184,6 +185,12 @@ function App() {
     setCarrito([]);
   }
 
+  // Después de una compra: el carrito se vacía y el catálogo se vuelve a pedir, porque el stock bajó
+  function completarCompra() {
+    setCarrito([]);
+    recargarProductos();
+  }
+
   return (
     <>
       <VolverArriba />
@@ -218,6 +225,18 @@ function App() {
                 alCambiarCantidad={cambiarCantidadProducto}
                 alQuitar={quitarProducto}
                 alVaciar={vaciarCarrito}
+              />
+            )}
+          />
+          <Route
+            path="/checkout"
+            element={conCatalogo(
+              <Checkout
+                carrito={carrito}
+                productos={productos}
+                usuario={usuario}
+                verificando={verificandoSesion}
+                alCompletarCompra={completarCompra}
               />
             )}
           />
