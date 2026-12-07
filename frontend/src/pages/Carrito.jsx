@@ -4,7 +4,12 @@ import { calcularTotal } from "../utils/carrito";
 import { formatearPrecio } from "../utils/precio";
 import { buscarProductoPorCodigo } from "../utils/productos";
 
-function Carrito({ carrito, productos, alCambiarCantidad, alQuitar, alVaciar }) {
+// Solo compran los invitados y los clientes: ms-ventas responde 403 a ADMINISTRADOR y VENDEDOR.
+const ROLES_SIN_COMPRA = ["ADMINISTRADOR", "VENDEDOR"];
+
+function Carrito({ carrito, productos, usuario, alCambiarCantidad, alQuitar, alVaciar }) {
+  const puedeComprar = !ROLES_SIN_COMPRA.includes(usuario?.rol);
+
   if (carrito.length === 0) {
     return (
       <section className="container py-5 text-center">
@@ -65,9 +70,21 @@ function Carrito({ carrito, productos, alCambiarCantidad, alQuitar, alVaciar }) 
         </table>
       </div>
 
-      <button type="button" className="btn btn-outline-danger" onClick={alVaciar}>
-        Vaciar carrito
-      </button>
+      <div className="d-flex flex-column flex-sm-row justify-content-between gap-2">
+        <button type="button" className="btn btn-outline-danger" onClick={alVaciar}>
+          Vaciar carrito
+        </button>
+
+        {puedeComprar ? (
+          <Link to="/checkout" className="btn btn-primary">
+            Ir a pagar
+          </Link>
+        ) : (
+          <p className="text-body-secondary mb-0">
+            Las compras se hacen como invitado o con una cuenta de cliente.
+          </p>
+        )}
+      </div>
     </section>
   );
 }

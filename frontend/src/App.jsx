@@ -214,6 +214,7 @@ function App() {
               <Carrito
                 carrito={carrito}
                 productos={productos}
+                usuario={usuario}
                 alCambiarCantidad={cambiarCantidadProducto}
                 alQuitar={quitarProducto}
                 alVaciar={vaciarCarrito}
