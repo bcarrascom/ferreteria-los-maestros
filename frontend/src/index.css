@@ -106,6 +106,19 @@ h6,
 }
 
 
+/* Imágenes del blog: misma altura en todas las tarjetas, la foto entera y sin deformar. */
+.imagen-blog {
+  height: 220px;
+  object-fit: contain;
+  padding: 1rem;
+}
+
+.imagen-blog-detalle {
+  max-height: 360px;
+  object-fit: contain;
+}
+
+
 /* Línea de tiempo de Nosotros. Bootstrap no trae una: es una línea vertical
    (borde izquierdo de la lista) con un punto naranjo en cada hito. */
 .linea-tiempo {

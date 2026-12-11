@@ -13,6 +13,7 @@ function Navegacion({ cantidadCarrito, usuario, alCerrarSesion }) {
       {!esVendedor && <Nav.Link as={NavLink} to="/" end>Inicio</Nav.Link>}
       {!esVendedor && <Nav.Link as={NavLink} to="/catalogo">Catálogo</Nav.Link>}
       {!esVendedor && <Nav.Link as={NavLink} to="/nosotros">Nosotros</Nav.Link>}
+      {!esVendedor && <Nav.Link as={NavLink} to="/blogs">Blogs</Nav.Link>}
 
       {(!usuario || rol === "CLIENTE") && (
         <Nav.Link as={NavLink} to="/carrito">
