@@ -275,7 +275,7 @@ function App() {
             path="/admin"
             element={soloPara(
               ["ADMINISTRADOR"],
-              <PanelAdministrador cantidadProductos={productos.length} />
+              conCatalogo(<PanelAdministrador productos={productos} />)
             )}
           />
           <Route
