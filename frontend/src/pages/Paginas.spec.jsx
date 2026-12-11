@@ -23,6 +23,7 @@ describe("páginas simples", () => {
   it("PanelAdministrador lleva a las órdenes reales", () => {
     renderizar(<PanelAdministrador cantidadProductos={85} />);
     expect(screen.getByRole("link", { name: "Ver órdenes" })).toHaveAttribute("href", "/admin/ordenes");
+    expect(screen.getByRole("link", { name: "Administrar categorías" })).toHaveAttribute("href", "/admin/categorias");
   });
 });
 

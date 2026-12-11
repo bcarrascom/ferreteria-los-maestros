@@ -31,6 +31,17 @@ function PanelAdministrador({ cantidadProductos }) {
         <div className="col-12 col-md-6">
           <article className="card h-100">
             <div className="card-body">
+              <h2 className="h5">Categorías</h2>
+              <p>Crea, edita y elimina las categorías del catálogo.</p>
+              <Link to="/admin/categorias" className="btn btn-outline-primary">
+                Administrar categorías
+              </Link>
+            </div>
+          </article>
+        </div>
+        <div className="col-12 col-md-6">
+          <article className="card h-100">
+            <div className="card-body">
               <h2 className="h5">Órdenes</h2>
               <p>Revisa las compras de la tienda y su estado.</p>
               <Link to="/admin/ordenes" className="btn btn-outline-primary">
@@ -41,7 +52,7 @@ function PanelAdministrador({ cantidadProductos }) {
         </div>
       </div>
       <h2 className="h5">Otras vistas sugeridas en el Anexo</h2>
-      <p>Categorías, reportes y perfil forman parte del mapa administrativo propuesto.</p>
+      <p>Reportes y perfil forman parte del mapa administrativo propuesto.</p>
     </section>
   );
 }
