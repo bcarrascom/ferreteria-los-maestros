@@ -22,7 +22,7 @@ function Encabezado({ cantidadCarrito, usuario, alCerrarSesion }) {
             width="48"
             height="48"
           />
-          <span className="h4 mb-0">Ferretería Los Maestros</span>
+          <span className="marca-nombre mb-0">Ferretería Los Maestros</span>
         </Navbar.Brand>
 
         <Navbar.Toggle aria-controls="menu-principal" />

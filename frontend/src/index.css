@@ -21,8 +21,8 @@
   --bs-link-hover-color: var(--naranjo-hover);
 }
 
-/* Títulos en Poppins. Incluye las clases .h1-.h6 porque el encabezado
-   usa <p className="h4">, que no es una etiqueta de título. */
+/* Títulos en Poppins. Incluye las clases .h1-.h6 porque algunas vistas usan
+   la clase de un título en una etiqueta que no lo es. */
 h1,
 h2,
 h3,
@@ -36,6 +36,22 @@ h6,
 .h5,
 .h6 {
   font-family: "Poppins", system-ui, sans-serif;
+}
+
+/* Nombre de la tienda en el encabezado. Mobile first: en celulares va más chico para que
+   el logo, el nombre y el botón del menú quepan en una línea a 375 px; desde 576 px
+   (sm de Bootstrap) vuelve al tamaño de un h4. */
+.marca-nombre {
+  font-family: "Poppins", system-ui, sans-serif;
+  font-weight: 500;
+  font-size: 1.1rem;
+  line-height: 1.2;
+}
+
+@media (min-width: 576px) {
+  .marca-nombre {
+    font-size: 1.5rem;
+  }
 }
 
 /* .btn-primary no lee --bs-primary: trae sus propias variables con el
@@ -103,6 +119,18 @@ h6,
   aspect-ratio: 1 / 1;
   object-fit: contain;
   padding: 1rem;
+}
+
+
+/* Accesos del panel de administración: la tarjeta completa es el enlace y se marca al pasar el mouse */
+.acceso-admin {
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.acceso-admin:hover,
+.acceso-admin:focus-visible {
+  border-color: var(--naranjo);
+  box-shadow: 0 0.25rem 0.75rem rgba(var(--naranjo-rgb), 0.15);
 }
 
 

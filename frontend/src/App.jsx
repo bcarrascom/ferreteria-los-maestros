@@ -20,6 +20,7 @@ import PanelComprador from "./pages/PanelComprador";
 import PanelVendedor from "./pages/PanelVendedor";
 import PanelAdministrador from "./pages/PanelAdministrador";
 import AdminUsuarios from "./pages/AdminUsuarios";
+import AdminCategorias from "./pages/AdminCategorias";
 import GestionProductos from "./pages/GestionProductos";
 import ProductosVendedor from "./pages/ProductosVendedor";
 import Ordenes from "./pages/Ordenes";
@@ -274,7 +275,7 @@ function App() {
             path="/admin"
             element={soloPara(
               ["ADMINISTRADOR"],
-              <PanelAdministrador cantidadProductos={productos.length} />
+              conCatalogo(<PanelAdministrador productos={productos} />)
             )}
           />
           <Route
@@ -294,6 +295,13 @@ function App() {
                   alCambiarCatalogo={recargarProductos}
                 />
               )
+            )}
+          />
+          <Route
+            path="/admin/categorias"
+            element={soloPara(
+              ["ADMINISTRADOR"],
+              <AdminCategorias alCambiarCatalogo={recargarProductos} />
             )}
           />
           <Route

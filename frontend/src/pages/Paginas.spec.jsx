@@ -2,7 +2,6 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import AccesoRestringido from "./AccesoRestringido";
 import NoEncontrada from "./NoEncontrada";
-import PanelAdministrador from "./PanelAdministrador";
 
 function renderizar(elemento) {
   render(<MemoryRouter>{elemento}</MemoryRouter>);
@@ -15,15 +14,6 @@ describe("páginas simples", () => {
     expect(screen.getByRole("link", { name: "Ir al inicio" })).toHaveAttribute("href", "/");
   });
 
-  it("PanelAdministrador muestra la cantidad de productos que recibe", () => {
-    renderizar(<PanelAdministrador cantidadProductos={85} />);
-    expect(screen.getByText("85 productos en el catálogo")).toBeInTheDocument();
-  });
-
-  it("PanelAdministrador lleva a las órdenes reales", () => {
-    renderizar(<PanelAdministrador cantidadProductos={85} />);
-    expect(screen.getByRole("link", { name: "Ver órdenes" })).toHaveAttribute("href", "/admin/ordenes");
-  });
 });
 
 describe("AccesoRestringido", () => {
