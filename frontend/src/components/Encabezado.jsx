@@ -2,12 +2,14 @@ import { Container, Navbar } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import Navegacion from "./Navegacion";
 
+// expand="xl": el menú se muestra en línea desde 1200 px. Con Nosotros, Blogs y Contacto son hasta
+// 9 elementos y no caben en una tablet: bajo ese ancho se pliega en el botón ☰ (Navbar.Toggle).
 function Encabezado({ cantidadCarrito, usuario, alCerrarSesion }) {
   return (
     <Navbar
       as="header"
       role={null}
-      expand="md"
+      expand="xl"
       bg="white"
       data-bs-theme="light"
       className="py-3 border-bottom border-3 border-primary"

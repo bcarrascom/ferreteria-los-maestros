@@ -260,6 +260,7 @@ describe("menú por rol", () => {
     expect(menu().getByRole("link", { name: "Catálogo" })).toBeInTheDocument();
     expect(menu().getByRole("link", { name: "Nosotros" })).toHaveAttribute("href", "/nosotros");
     expect(menu().getByRole("link", { name: "Blogs" })).toHaveAttribute("href", "/blogs");
+    expect(menu().getByRole("link", { name: "Contacto" })).toHaveAttribute("href", "/contacto");
     expect(menu().getByRole("link", { name: /carrito/i })).toBeInTheDocument();
     expect(menu().getByRole("link", { name: "Iniciar sesión" })).toBeInTheDocument();
     expect(menu().getByRole("link", { name: "Crear cuenta" })).toBeInTheDocument();
@@ -275,6 +276,7 @@ describe("menú por rol", () => {
     expect(menu().queryByRole("link", { name: "Catálogo" })).not.toBeInTheDocument();
     expect(menu().queryByRole("link", { name: "Nosotros" })).not.toBeInTheDocument();
     expect(menu().queryByRole("link", { name: "Blogs" })).not.toBeInTheDocument();
+    expect(menu().queryByRole("link", { name: "Contacto" })).not.toBeInTheDocument();
     expect(menu().queryByRole("link", { name: /carrito/i })).not.toBeInTheDocument();
     expect(menu().queryByRole("link", { name: "Administración" })).not.toBeInTheDocument();
   });

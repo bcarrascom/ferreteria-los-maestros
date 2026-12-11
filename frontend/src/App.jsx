@@ -13,6 +13,7 @@ import Inicio from "./pages/Inicio";
 import Nosotros from "./pages/Nosotros";
 import Blogs from "./pages/Blogs";
 import DetalleBlog from "./pages/DetalleBlog";
+import Contacto from "./pages/Contacto";
 import Acceso from "./pages/Acceso";
 import Registro from "./pages/Registro";
 import PanelComprador from "./pages/PanelComprador";
@@ -249,6 +250,7 @@ function App() {
           <Route path="/nosotros" element={<Nosotros />} />
           <Route path="/blogs" element={<Blogs />} />
           <Route path="/blogs/:slug" element={<DetalleBlog productos={productos} />} />
+          <Route path="/contacto" element={<Contacto />} />
           <Route path="/compra/exitosa" element={<CompraExitosa />} />
           <Route path="/compra/fallida" element={<CompraFallida />} />
 
