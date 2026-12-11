@@ -17,7 +17,7 @@ function FilaCarrito({ producto, cantidad, alCambiarCantidad, alQuitar }) {
             }}
             width="56"
             height="56"
-            className="object-fit-contain border rounded"
+            className="object-fit-contain border rounded flex-shrink-0"
           />
           <Link to={`/catalogo/${producto.codigo}`}>{nombre}</Link>
         </div>
