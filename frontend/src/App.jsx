@@ -10,6 +10,7 @@ import Checkout from "./pages/Checkout";
 import CompraExitosa from "./pages/CompraExitosa";
 import CompraFallida from "./pages/CompraFallida";
 import Inicio from "./pages/Inicio";
+import Nosotros from "./pages/Nosotros";
 import Acceso from "./pages/Acceso";
 import Registro from "./pages/Registro";
 import PanelComprador from "./pages/PanelComprador";
@@ -243,6 +244,7 @@ function App() {
               />
             )}
           />
+          <Route path="/nosotros" element={<Nosotros />} />
           <Route path="/compra/exitosa" element={<CompraExitosa />} />
           <Route path="/compra/fallida" element={<CompraFallida />} />
 

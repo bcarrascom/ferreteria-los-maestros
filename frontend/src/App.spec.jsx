@@ -258,6 +258,7 @@ describe("menú por rol", () => {
   it("el invitado ve la tienda, el carrito y los accesos", () => {
     renderizarApp();
     expect(menu().getByRole("link", { name: "Catálogo" })).toBeInTheDocument();
+    expect(menu().getByRole("link", { name: "Nosotros" })).toHaveAttribute("href", "/nosotros");
     expect(menu().getByRole("link", { name: /carrito/i })).toBeInTheDocument();
     expect(menu().getByRole("link", { name: "Iniciar sesión" })).toBeInTheDocument();
     expect(menu().getByRole("link", { name: "Crear cuenta" })).toBeInTheDocument();
@@ -271,6 +272,7 @@ describe("menú por rol", () => {
     expect(menu().getByRole("link", { name: "Órdenes" })).toHaveAttribute("href", "/vendedor/ordenes");
     expect(menu().queryByRole("link", { name: "Inicio" })).not.toBeInTheDocument();
     expect(menu().queryByRole("link", { name: "Catálogo" })).not.toBeInTheDocument();
+    expect(menu().queryByRole("link", { name: "Nosotros" })).not.toBeInTheDocument();
     expect(menu().queryByRole("link", { name: /carrito/i })).not.toBeInTheDocument();
     expect(menu().queryByRole("link", { name: "Administración" })).not.toBeInTheDocument();
   });

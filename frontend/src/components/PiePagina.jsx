@@ -37,6 +37,9 @@ function PiePagina({ rol }) {
                   <li>
                     <Link to="/catalogo">Catálogo</Link>
                   </li>
+                  <li>
+                    <Link to="/nosotros">Nosotros</Link>
+                  </li>
                   {veCarrito && (
                     <li>
                       <Link to="/carrito">Carrito</Link>
