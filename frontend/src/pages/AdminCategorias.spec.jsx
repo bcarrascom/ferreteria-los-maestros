@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import AdminCategorias from "./AdminCategorias";
 import { respuestaDePrueba } from "../test/tokens";
@@ -145,5 +145,53 @@ describe("AdminCategorias", () => {
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Eliminar categoría" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("tiene 12 productos");
+  });
+
+  // Renderizado condicional: si ms-catalogo falla al listar, se muestra su mensaje en vez de la lista
+  it("si la lista no carga muestra el error del backend", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      respuestaDePrueba(500, { mensaje: "Servicio de catálogo no disponible" })
+    );
+    render(<AdminCategorias />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Servicio de catálogo no disponible");
+    expect(screen.queryByRole("cell")).not.toBeInTheDocument();
+  });
+
+  // Validación en tiempo real: el error aparece al salir del campo y desaparece apenas se corrige
+  it("el error del nombre aparece al salir del campo y se quita al escribir", async () => {
+    simularApi();
+    await renderizar();
+
+    await userEvent.click(screen.getByLabelText("Nombre"));
+    await userEvent.tab();
+    expect(screen.getByText("Ingresa el nombre de la categoría")).toBeInTheDocument();
+
+    await userEvent.type(screen.getByLabelText("Nombre"), "P");
+    expect(screen.queryByText("Ingresa el nombre de la categoría")).not.toBeInTheDocument();
+  });
+
+  it("Cancelar en la confirmación cierra el modal sin eliminar", async () => {
+    const fetch = simularApi();
+    await renderizar();
+
+    await userEvent.click(screen.getByRole("button", { name: "Eliminar Temporada" }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancelar" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(cambios(fetch)).toHaveLength(0);
+  });
+
+  it("eliminar la categoría que se está editando limpia el formulario", async () => {
+    simularApi();
+    await renderizar();
+
+    await userEvent.click(screen.getByRole("button", { name: "Editar Temporada" }));
+    await userEvent.click(screen.getByRole("button", { name: "Eliminar Temporada" }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Eliminar categoría" }));
+
+    expect(await screen.findByText("Se eliminó la categoría Temporada.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Nueva categoría" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Nombre")).toHaveValue("");
   });
 });
