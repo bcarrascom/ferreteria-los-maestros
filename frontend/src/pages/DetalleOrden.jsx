@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Alert, Button, Modal } from "react-bootstrap";
+import { Alert, Button } from "react-bootstrap";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { cambiarEstado, eliminarBoleta, obtenerBoleta } from "../api/boletas";
 import InsigniaEstado from "../components/InsigniaEstado";
+import ModalConfirmacion from "../components/ModalConfirmacion";
 import TablaItemsBoleta from "../components/TablaItemsBoleta";
 import { datosEstado, formatearFecha, siguienteEstado } from "../utils/boletas";
 
@@ -155,24 +156,16 @@ function DetalleOrden({ rutaBase, puedeGestionar = false, alCambiarStock = () =>
       <Link to={rutaBase} className="btn btn-link px-0 mt-3">Volver a órdenes</Link>
 
       {/* Confirmación antes de cada acción. Un solo Modal: el texto cambia según la acción elegida */}
-      <Modal show={modal !== null} onHide={() => setAccion(null)} centered>
-        {modal && (
-          <>
-            <Modal.Header closeButton>
-              <Modal.Title>{modal.titulo}</Modal.Title>
-            </Modal.Header>
-            <Modal.Body>{modal.texto}</Modal.Body>
-            <Modal.Footer>
-              <Button variant="secondary" onClick={() => setAccion(null)} disabled={procesando}>
-                Cancelar
-              </Button>
-              <Button variant={modal.variante} onClick={confirmar} disabled={procesando}>
-                {procesando ? "Procesando…" : modal.boton}
-              </Button>
-            </Modal.Footer>
-          </>
-        )}
-      </Modal>
+      <ModalConfirmacion
+        mostrar={modal !== null}
+        titulo={modal?.titulo}
+        texto={modal?.texto}
+        textoBoton={modal?.boton}
+        variante={modal?.variante}
+        procesando={procesando}
+        alConfirmar={confirmar}
+        alCancelar={() => setAccion(null)}
+      />
     </section>
   );
 }
