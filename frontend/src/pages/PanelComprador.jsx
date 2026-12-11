@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { obtenerMiCuenta } from "../api/usuarios";
+import MisCompras from "../components/MisCompras";
 
-// "Mi cuenta" del cliente. El saludo sale del token; los datos completos se piden a GET /api/v1/usuarios/me.
+// "Mi cuenta" del cliente. El saludo sale del token; los datos completos se piden a GET /api/v1/usuarios/me
+// y el historial de compras lo muestra MisCompras (GET /api/v1/boletas/mias).
 function PanelComprador({ usuario }) {
   const [cuenta, setCuenta] = useState(null);
   const [error, setError] = useState("");
@@ -41,6 +43,9 @@ function PanelComprador({ usuario }) {
           </dd>
         </dl>
       )}
+
+      {/* Componente aparte: pide sus propios datos a ms-ventas y maneja su carga y sus errores */}
+      <MisCompras />
 
       <div className="d-flex flex-wrap gap-2">
         <Link to="/catalogo" className="btn btn-primary">Explorar productos</Link>

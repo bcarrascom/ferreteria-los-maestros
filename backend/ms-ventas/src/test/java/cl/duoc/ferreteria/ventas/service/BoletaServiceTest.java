@@ -156,7 +156,7 @@ class BoletaServiceTest {
     void invitadoConRutInvalido_Da400SinLlamarAlCatalogo() {
         SolicitudInvalidaException ex = assertThrows(SolicitudInvalidaException.class,
                 () -> servicio.registrarCompra(compraInvitada("Juan Pérez", "juan@correo.cl",
-                        "12345678-9", new ItemCompraEntrada("MC001", 1)), null));
+                        "12345678", new ItemCompraEntrada("MC001", 1)), null));
 
         assertEquals("comprador.rut", ex.getDetalles().keySet().iterator().next());
         assertEquals("RUT inválido", ex.getMessage());

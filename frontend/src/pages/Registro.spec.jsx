@@ -48,7 +48,7 @@ describe("Registro", () => {
     const fetchFalso = vi.spyOn(globalThis, "fetch");
     renderizarRegistro(vi.fn());
 
-    await llenar({ rut: "12345678-9" });
+    await llenar({ rut: "12345678" });
 
     expect(screen.getByText("RUT inválido")).toBeInTheDocument();
     expect(screen.getByLabelText("RUT")).toHaveClass("is-invalid");

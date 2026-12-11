@@ -6,12 +6,16 @@ import { catalogoApiDePrueba } from "./test/catalogo";
 import { guardarTokens, leerTokens } from "./utils/sesion";
 import App from "./App";
 
-// Backend falso: GET /api/v1/productos responde el catálogo (App lo pide al abrir)
+// Backend falso: GET /api/v1/productos responde el catálogo (App lo pide al abrir),
+// GET /api/v1/boletas/mias una lista vacía (la pide "Mi cuenta")
 // y cualquier otra ruta responde "otra" (el login, el registro, la lista de usuarios...).
 function simularBackend(otra = respuestaDePrueba(404, { mensaje: "Ruta no simulada" })) {
   return vi.spyOn(globalThis, "fetch").mockImplementation(async (ruta) => {
     if (ruta.startsWith("/api/v1/productos")) {
       return respuestaDePrueba(200, catalogoApiDePrueba());
+    }
+    if (ruta === "/api/v1/boletas/mias") {
+      return respuestaDePrueba(200, []);
     }
     return otra;
   });
@@ -264,11 +268,18 @@ describe("menú por rol", () => {
     renderizarApp("/vendedor");
 
     expect(menu().getByRole("link", { name: "Productos" })).toBeInTheDocument();
-    expect(menu().getByRole("link", { name: "Órdenes" })).toBeInTheDocument();
+    expect(menu().getByRole("link", { name: "Órdenes" })).toHaveAttribute("href", "/vendedor/ordenes");
     expect(menu().queryByRole("link", { name: "Inicio" })).not.toBeInTheDocument();
     expect(menu().queryByRole("link", { name: "Catálogo" })).not.toBeInTheDocument();
     expect(menu().queryByRole("link", { name: /carrito/i })).not.toBeInTheDocument();
     expect(menu().queryByRole("link", { name: "Administración" })).not.toBeInTheDocument();
+  });
+
+  it("la ruta antigua de pedidos lleva a las órdenes", () => {
+    conSesion("VENDEDOR");
+    renderizarApp("/vendedor/pedidos");
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Órdenes");
   });
 
   it("el administrador ve Administración y no el carrito", () => {

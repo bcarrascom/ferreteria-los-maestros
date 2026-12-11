@@ -4,10 +4,17 @@ import { MemoryRouter } from "react-router-dom";
 import Carrito from "./Carrito";
 import { productosDePrueba } from "../test/catalogo";
 
-function renderizarCarrito(carrito, alVaciar) {
+function renderizarCarrito(carrito, alVaciar, usuario = null) {
   render(
     <MemoryRouter>
-      <Carrito carrito={carrito} productos={productosDePrueba} alCambiarCantidad={vi.fn()} alQuitar={vi.fn()} alVaciar={alVaciar} />
+      <Carrito
+        carrito={carrito}
+        productos={productosDePrueba}
+        usuario={usuario}
+        alCambiarCantidad={vi.fn()}
+        alQuitar={vi.fn()}
+        alVaciar={alVaciar}
+      />
     </MemoryRouter>
   );
 }
@@ -50,5 +57,26 @@ describe("Carrito", () => {
     await userEvent.click(screen.getByRole("button", { name: "Vaciar carrito" }));
 
     expect(funcionFalsa).toHaveBeenCalledTimes(1);
+  });
+
+  it("con el carrito vacío no ofrece ir a pagar", () => {
+    renderizarCarrito([], vi.fn());
+    expect(screen.queryByRole("link", { name: "Ir a pagar" })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["un invitado", null],
+    ["un cliente", { id: 3, nombre: "Camila", rol: "CLIENTE" }],
+  ])("a %s le muestra Ir a pagar, que lleva a /checkout", (_, usuario) => {
+    renderizarCarrito([{ codigo: "MC001", cantidad: 1 }], vi.fn(), usuario);
+
+    expect(screen.getByRole("link", { name: "Ir a pagar" })).toHaveAttribute("href", "/checkout");
+  });
+
+  it.each(["ADMINISTRADOR", "VENDEDOR"])("a un %s no le ofrece pagar y le explica por qué", (rol) => {
+    renderizarCarrito([{ codigo: "MC001", cantidad: 1 }], vi.fn(), { id: 1, nombre: "Personal", rol });
+
+    expect(screen.queryByRole("link", { name: "Ir a pagar" })).not.toBeInTheDocument();
+    expect(screen.getByText(/como invitado o con una cuenta de cliente/)).toBeInTheDocument();
   });
 });

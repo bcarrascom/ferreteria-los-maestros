@@ -32,8 +32,8 @@ function PanelAdministrador({ cantidadProductos }) {
           <article className="card h-100">
             <div className="card-body">
               <h2 className="h5">Órdenes</h2>
-              <p>Consulta los pedidos de demostración.</p>
-              <Link to="/admin/pedidos" className="btn btn-outline-primary">
+              <p>Revisa las compras de la tienda y su estado.</p>
+              <Link to="/admin/ordenes" className="btn btn-outline-primary">
                 Ver órdenes
               </Link>
             </div>
@@ -41,7 +41,7 @@ function PanelAdministrador({ cantidadProductos }) {
         </div>
       </div>
       <h2 className="h5">Otras vistas sugeridas en el Anexo</h2>
-      <p>Órdenes, categorías, reportes y perfil forman parte del mapa administrativo propuesto.</p>
+      <p>Categorías, reportes y perfil forman parte del mapa administrativo propuesto.</p>
     </section>
   );
 }

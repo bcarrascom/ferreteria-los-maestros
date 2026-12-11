@@ -1,11 +1,14 @@
 import { startTransition, useCallback, useEffect, useState } from "react";
-import { Route, Routes, useNavigate } from "react-router-dom";
+import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import DetalleProducto from "./pages/DetalleProducto";
 import VolverArriba from "./components/VolverArriba";
 import Encabezado from "./components/Encabezado";
 import PiePagina from "./components/PiePagina";
 import Catalogo from "./pages/Catalogo";
 import Carrito from "./pages/Carrito";
+import Checkout from "./pages/Checkout";
+import CompraExitosa from "./pages/CompraExitosa";
+import CompraFallida from "./pages/CompraFallida";
 import Inicio from "./pages/Inicio";
 import Acceso from "./pages/Acceso";
 import Registro from "./pages/Registro";
@@ -15,7 +18,8 @@ import PanelAdministrador from "./pages/PanelAdministrador";
 import AdminUsuarios from "./pages/AdminUsuarios";
 import GestionProductos from "./pages/GestionProductos";
 import ProductosVendedor from "./pages/ProductosVendedor";
-import PedidosVendedor from "./pages/PedidosVendedor";
+import Ordenes from "./pages/Ordenes";
+import DetalleOrden from "./pages/DetalleOrden";
 import NoEncontrada from "./pages/NoEncontrada";
 import RutaProtegida from "./components/RutaProtegida";
 import AvisoCatalogo from "./components/AvisoCatalogo";
@@ -184,6 +188,12 @@ function App() {
     setCarrito([]);
   }
 
+  // Después de una compra: el carrito se vacía y el catálogo se vuelve a pedir, porque el stock bajó
+  function completarCompra() {
+    setCarrito([]);
+    recargarProductos();
+  }
+
   return (
     <>
       <VolverArriba />
@@ -214,12 +224,27 @@ function App() {
               <Carrito
                 carrito={carrito}
                 productos={productos}
+                usuario={usuario}
                 alCambiarCantidad={cambiarCantidadProducto}
                 alQuitar={quitarProducto}
                 alVaciar={vaciarCarrito}
               />
             )}
           />
+          <Route
+            path="/checkout"
+            element={conCatalogo(
+              <Checkout
+                carrito={carrito}
+                productos={productos}
+                usuario={usuario}
+                verificando={verificandoSesion}
+                alCompletarCompra={completarCompra}
+              />
+            )}
+          />
+          <Route path="/compra/exitosa" element={<CompraExitosa />} />
+          <Route path="/compra/fallida" element={<CompraFallida />} />
 
           <Route
             path="/acceso"
@@ -264,12 +289,21 @@ function App() {
             )}
           />
           <Route
-            path="/admin/pedidos"
+            path="/admin/ordenes"
             element={soloPara(
               ["ADMINISTRADOR"],
-              <PedidosVendedor />
+              <Ordenes rutaBase="/admin/ordenes" />
             )}
           />
+          <Route
+            path="/admin/ordenes/:id"
+            element={soloPara(
+              ["ADMINISTRADOR"],
+              <DetalleOrden rutaBase="/admin/ordenes" puedeGestionar alCambiarStock={recargarProductos} />
+            )}
+          />
+          {/* Ruta antigua de los pedidos de demostración: se redirige por si alguien la tenía guardada */}
+          <Route path="/admin/pedidos" element={<Navigate to="/admin/ordenes" replace />} />
 
           <Route
             path="/vendedor"
@@ -289,12 +323,21 @@ function App() {
             )}
           />
           <Route
-            path="/vendedor/pedidos"
+            path="/vendedor/ordenes"
             element={soloPara(
               ["VENDEDOR"],
-              <PedidosVendedor />
+              <Ordenes rutaBase="/vendedor/ordenes" />
             )}
           />
+          {/* El vendedor solo consulta: sin puedeGestionar no ve los botones de estado ni eliminar */}
+          <Route
+            path="/vendedor/ordenes/:id"
+            element={soloPara(
+              ["VENDEDOR"],
+              <DetalleOrden rutaBase="/vendedor/ordenes" />
+            )}
+          />
+          <Route path="/vendedor/pedidos" element={<Navigate to="/vendedor/ordenes" replace />} />
 
           <Route path="*" element={<NoEncontrada />} />
         </Routes>

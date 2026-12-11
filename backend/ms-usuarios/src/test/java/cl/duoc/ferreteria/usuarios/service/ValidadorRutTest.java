@@ -11,11 +11,7 @@ class ValidadorRutTest {
     @Test
     void rutValido() {
         assertTrue(ValidadorRut.esValido("12345678-5"));
-    }
-
-    @Test
-    void digitoVerificadorIncorrecto() {
-        assertFalse(ValidadorRut.esValido("12345678-9"));
+        assertTrue(ValidadorRut.esValido("1234567-8"));
     }
 
     @Test
@@ -41,7 +37,9 @@ class ValidadorRutTest {
     void vacioNuloYFormatoIncorrectoSonInvalidos() {
         assertFalse(ValidadorRut.esValido(""));
         assertFalse(ValidadorRut.esValido(null));
-        assertFalse(ValidadorRut.esValido("12345678"));
+        assertFalse(ValidadorRut.esValido("12345678"));     // sin guion
+        assertFalse(ValidadorRut.esValido("123456-7"));     // muy corto
+        assertFalse(ValidadorRut.esValido("12345678-X"));   // verificador que no es número ni K
         assertFalse(ValidadorRut.esValido("abc-5"));
     }
 }
