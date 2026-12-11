@@ -1,8 +1,9 @@
 import { Form } from "react-bootstrap";
 
 // Un campo de formulario con su mensaje de error debajo (por ejemplo, los "detalles" de un 400 del backend).
-// Lo usan Registro, AdminUsuarios, GestionProductos y Checkout.
-// Opcionales: alSalir (onBlur, para validar al dejar el campo), maxLength y ayuda (texto de sugerencia).
+// Lo usan Registro, AdminUsuarios, GestionProductos, Checkout y Contacto.
+// Opcionales: alSalir (onBlur, para validar al dejar el campo), maxLength, ayuda (texto de sugerencia)
+// y filas: si viene, el campo es un <textarea> de esa altura en vez de un <input> (comentarios largos).
 function CampoFormulario({
   nombre,
   etiqueta,
@@ -16,6 +17,7 @@ function CampoFormulario({
   ayuda,
   className = "col-12",
   idFormulario,
+  filas,
 }) {
   const id = `${nombre}-${idFormulario}`;
   const error = errores[nombre];
@@ -27,7 +29,9 @@ function CampoFormulario({
     <Form.Group className={className} controlId={id}>
       <Form.Label>{etiqueta}</Form.Label>
       <Form.Control
-        type={tipo}
+        as={filas ? "textarea" : "input"}
+        rows={filas}
+        type={filas ? undefined : tipo}
         name={nombre}
         autoComplete={autoComplete}
         value={datos[nombre]}

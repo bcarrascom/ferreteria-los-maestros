@@ -1,11 +1,10 @@
 // Reglas del formulario de compra como invitado. Son las mismas que aplica ms-ventas
 // (nombre y correo obligatorios hasta 120 caracteres, RUT opcional con formato 12345678-5).
 // En el front sirven para avisar antes de enviar: el backend vuelve a validar.
+import { esCorreoValido } from "./correo";
 import { esRutValido, normalizarRut } from "./rut";
 
 export const MAXIMO_COMPRADOR = 120;
-
-const FORMATO_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Devuelve el mensaje de error de un campo, o "" si está bien
 export function validarCampoComprador(campo, valor) {
@@ -19,7 +18,7 @@ export function validarCampoComprador(campo, valor) {
   if (campo === "correo") {
     if (!texto) return "Ingresa tu correo";
     if (texto.length > MAXIMO_COMPRADOR) return `Máximo ${MAXIMO_COMPRADOR} caracteres`;
-    if (!FORMATO_CORREO.test(texto)) return "Formato de correo inválido (ejemplo: nombre@correo.cl)";
+    if (!esCorreoValido(texto)) return "Formato de correo inválido (ejemplo: nombre@correo.cl)";
   }
 
   if (campo === "rut" && texto && !esRutValido(texto)) {
