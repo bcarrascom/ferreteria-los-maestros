@@ -41,6 +41,18 @@ describe("CampoFormulario", () => {
     expect(campo).toHaveAccessibleDescription("Te enviaremos la boleta a este correo");
   });
 
+  it("sin filas dibuja un input", () => {
+    expect(renderizarCampo().tagName).toBe("INPUT");
+  });
+
+  it("con filas dibuja un textarea", () => {
+    const campo = renderizarCampo({ filas: 5 });
+
+    expect(campo.tagName).toBe("TEXTAREA");
+    expect(campo).toHaveAttribute("rows", "5");
+    expect(campo).not.toHaveAttribute("type");
+  });
+
   it("al escribir llama a alCambiar y al salir del campo llama a alSalir", async () => {
     const alCambiar = vi.fn();
     const alSalir = vi.fn();

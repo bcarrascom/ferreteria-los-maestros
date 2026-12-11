@@ -106,6 +106,48 @@ h6,
 }
 
 
+/* Imágenes del blog: misma altura en todas las tarjetas, la foto entera y sin deformar. */
+.imagen-blog {
+  height: 220px;
+  object-fit: contain;
+  padding: 1rem;
+}
+
+.imagen-blog-detalle {
+  max-height: 360px;
+  object-fit: contain;
+}
+
+
+/* Línea de tiempo de Nosotros. Bootstrap no trae una: es una línea vertical
+   (borde izquierdo de la lista) con un punto naranjo en cada hito. */
+.linea-tiempo {
+  border-left: 3px solid var(--naranjo);
+  padding-left: 1.5rem;
+}
+
+.linea-tiempo-hito {
+  position: relative;
+  padding-bottom: 1.5rem;
+}
+
+.linea-tiempo-hito::before {
+  content: "";
+  position: absolute;
+  left: calc(-1.5rem - 9px);
+  top: 0.2rem;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--naranjo);
+}
+
+.linea-tiempo-anio {
+  font-weight: 700;
+  color: var(--naranjo);
+}
+
+
 /* Pie de página. Los colores son los exactos del Parcial 1;
    la grilla de tres columnas la pone Bootstrap. */
 .pie {
