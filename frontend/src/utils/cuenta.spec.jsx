@@ -20,10 +20,10 @@ function validar(campo, valor) {
 
 describe("validación de una cuenta", () => {
   it("RUT, nombre, apellidos, correo, contraseña y confirmación son obligatorios", () => {
-    expect(validar("rut", "")).toBe("Ingresa tu RUT");
-    expect(validar("nombre", "   ")).toBe("Ingresa tu nombre");
-    expect(validar("apellidos", "")).toBe("Ingresa tus apellidos");
-    expect(validar("correo", "")).toBe("Ingresa tu correo");
+    expect(validar("rut", "")).toBe("Ingresa el RUT");
+    expect(validar("nombre", "   ")).toBe("Ingresa el nombre");
+    expect(validar("apellidos", "")).toBe("Ingresa los apellidos");
+    expect(validar("correo", "")).toBe("Ingresa el correo");
     expect(validar("password", "")).toBe("Ingresa una contraseña");
     expect(validar("confirmacion", "")).toBe("Repite la contraseña");
   });

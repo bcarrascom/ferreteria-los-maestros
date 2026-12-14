@@ -90,10 +90,10 @@ describe("Registro", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Crear cuenta" }));
 
-    expect(screen.getByText("Ingresa tu RUT")).toBeInTheDocument();
-    expect(screen.getByText("Ingresa tu nombre")).toBeInTheDocument();
-    expect(screen.getByText("Ingresa tus apellidos")).toBeInTheDocument();
-    expect(screen.getByText("Ingresa tu correo")).toBeInTheDocument();
+    expect(screen.getByText("Ingresa el RUT")).toBeInTheDocument();
+    expect(screen.getByText("Ingresa el nombre")).toBeInTheDocument();
+    expect(screen.getByText("Ingresa los apellidos")).toBeInTheDocument();
+    expect(screen.getByText("Ingresa el correo")).toBeInTheDocument();
     expect(screen.getByText("Ingresa una contraseña")).toBeInTheDocument();
     expect(screen.getByText("Repite la contraseña")).toBeInTheDocument();
     // Los datos de despacho son opcionales: no se marcan

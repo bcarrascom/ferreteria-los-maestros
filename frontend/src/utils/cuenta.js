@@ -19,10 +19,10 @@ export const MAXIMOS_CUENTA = {
 const FORMATO_PASSWORD = /^(?=.*[A-Za-z])(?=.*\d).{8,64}$/;
 
 const OBLIGATORIOS = {
-  rut: "Ingresa tu RUT",
-  nombre: "Ingresa tu nombre",
-  apellidos: "Ingresa tus apellidos",
-  correo: "Ingresa tu correo",
+  rut: "Ingresa el RUT",
+  nombre: "Ingresa el nombre",
+  apellidos: "Ingresa los apellidos",
+  correo: "Ingresa el correo",
   password: "Ingresa una contraseña",
   confirmacion: "Repite la contraseña",
 };
