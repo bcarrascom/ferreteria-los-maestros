@@ -8,7 +8,7 @@ function Navegacion({ cantidadCarrito, usuario, alCerrarSesion }) {
   const esVendedor = rol === "VENDEDOR";
 
   return (
-    <Nav as="nav" aria-label="Navegación principal" className="ms-auto">
+    <Nav as="nav" aria-label="Navegación principal" className="ms-auto align-items-xl-center text-nowrap">
       {/* El vendedor solo ve Productos y Órdenes: "los demás accesos no deben aparecer" (Anexo 1) */}
       {!esVendedor && <Nav.Link as={NavLink} to="/" end>Inicio</Nav.Link>}
       {!esVendedor && <Nav.Link as={NavLink} to="/catalogo">Catálogo</Nav.Link>}
@@ -35,13 +35,16 @@ function Navegacion({ cantidadCarrito, usuario, alCerrarSesion }) {
 
       {usuario && (
         <>
-          <span className="nav-link text-body-secondary">
-            {usuario.nombre} · {usuario.rol}
+          {/* Nombre arriba y rol abajo en letra chica: en una sola línea no cabía junto al menú
+              entre 1200 y 1399 px y se partía. text-nowrap evita que cada línea se corte. */}
+          <span className="nav-link text-body-secondary lh-sm text-nowrap">
+            <span className="d-block">{usuario.nombre}</span>
+            <small className="d-block">{usuario.rol}</small>
           </span>
           <Button
             variant="outline-secondary"
             size="sm"
-            className="my-1"
+            className="my-1 text-nowrap"
             onClick={alCerrarSesion}
           >
             Cerrar sesión

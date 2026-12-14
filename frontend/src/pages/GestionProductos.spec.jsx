@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ErrorApi } from "../api/cliente";
 import { listarCategorias } from "../api/categorias";
@@ -43,6 +43,11 @@ function renderizarGestion(alCambiarCatalogo = vi.fn().mockResolvedValue()) {
 
 function fila(nombre) {
   return within(screen.getByRole("cell", { name: nombre }).closest("tr"));
+}
+
+// Presiona el botón rojo del modal de confirmación
+async function confirmarEnModal() {
+  await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Eliminar producto" }));
 }
 
 async function llenarFormulario() {
@@ -128,37 +133,56 @@ describe("GestionProductos", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Producto actualizado.");
   });
 
-  it("eliminar pide confirmación y, si se acepta, llama a la API y recarga", async () => {
-    vi.spyOn(window, "confirm").mockReturnValue(true);
+  it("eliminar pide confirmación en un modal y, si se acepta, llama a la API y recarga", async () => {
     eliminarProducto.mockResolvedValue(null);
     const alCambiarCatalogo = renderizarGestion();
 
     await userEvent.click(fila("Martillo").getByRole("button", { name: "Eliminar" }));
 
-    expect(window.confirm).toHaveBeenCalledWith("¿Eliminar Martillo?");
+    // Abrir el modal todavía no llama a la API
+    expect(screen.getByRole("dialog")).toHaveTextContent("¿Eliminar Martillo (AA002) del catálogo?");
+    expect(eliminarProducto).not.toHaveBeenCalled();
+
+    await confirmarEnModal();
+
     expect(eliminarProducto).toHaveBeenCalledWith("AA002");
     expect(alCambiarCatalogo).toHaveBeenCalled();
+    expect(screen.getByRole("status")).toHaveTextContent("Producto eliminado del catálogo.");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
   it("eliminar el producto que se está editando también limpia el formulario", async () => {
-    vi.spyOn(window, "confirm").mockReturnValue(true);
     eliminarProducto.mockResolvedValue(null);
     renderizarGestion();
 
     await userEvent.click(fila("Taladro").getByRole("button", { name: "Editar" }));
     await userEvent.click(fila("Taladro").getByRole("button", { name: "Eliminar" }));
+    await confirmarEnModal();
 
     expect(screen.getByLabelText("Código")).toHaveValue("");
     expect(screen.getByRole("button", { name: "Agregar producto" })).toBeInTheDocument();
   });
 
-  it("si no se confirma, no elimina nada", async () => {
-    vi.spyOn(window, "confirm").mockReturnValue(false);
+  it("Cancelar en el modal lo cierra sin eliminar nada", async () => {
     renderizarGestion();
 
     await userEvent.click(fila("Martillo").getByRole("button", { name: "Eliminar" }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancelar" }));
 
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(eliminarProducto).not.toHaveBeenCalled();
+  });
+
+  it("si el backend no deja eliminar, muestra su mensaje y no recarga el catálogo", async () => {
+    eliminarProducto.mockRejectedValue(new ErrorApi(404, "No existe un producto con código AA002"));
+    const alCambiarCatalogo = renderizarGestion();
+
+    await userEvent.click(fila("Martillo").getByRole("button", { name: "Eliminar" }));
+    await confirmarEnModal();
+
+    expect(screen.getByRole("alert")).toHaveTextContent("No existe un producto con código AA002");
+    expect(alCambiarCatalogo).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
   it("avisa si no se pudieron cargar las categorías", async () => {
