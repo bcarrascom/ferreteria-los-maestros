@@ -25,6 +25,17 @@ function CampoFormulario({
   // aria-describedby une el campo con su ayuda y su error: el lector de pantalla los lee al enfocar el campo
   const descripciones = [ayuda && `${id}-ayuda`, error && `${id}-error`].filter(Boolean).join(" ");
 
+  // Si el foco sale del campo hacia el botón de enviar, no se valida al salir: el envío valida todo.
+  // Validar aquí haría aparecer el error justo al presionar el botón (mousedown); el texto nuevo empuja
+  // el botón hacia abajo, al soltar el mouse ya no está bajo el puntero y el clic se pierde.
+  // relatedTarget es el elemento que recibe el foco.
+  function salir(evento) {
+    if (evento.relatedTarget?.type === "submit") {
+      return;
+    }
+    alSalir?.(evento);
+  }
+
   return (
     <Form.Group className={className} controlId={id}>
       <Form.Label>{etiqueta}</Form.Label>
@@ -36,7 +47,7 @@ function CampoFormulario({
         autoComplete={autoComplete}
         value={datos[nombre]}
         onChange={alCambiar}
-        onBlur={alSalir}
+        onBlur={salir}
         maxLength={maxLength}
         isInvalid={Boolean(error)}
         aria-invalid={Boolean(error)}
