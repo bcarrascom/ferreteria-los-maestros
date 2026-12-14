@@ -1,7 +1,7 @@
 import { Form } from "react-bootstrap";
 
 // Un campo de formulario con su mensaje de error debajo (por ejemplo, los "detalles" de un 400 del backend).
-// Lo usan Registro, AdminUsuarios, GestionProductos, Checkout y Contacto.
+// Lo usan Acceso, Registro, AdminUsuarios, AdminCategorias, GestionProductos, Checkout y Contacto.
 // Opcionales: alSalir (onBlur, para validar al dejar el campo), maxLength, ayuda (texto de sugerencia)
 // y filas: si viene, el campo es un <textarea> de esa altura en vez de un <input> (comentarios largos).
 function CampoFormulario({

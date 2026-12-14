@@ -59,3 +59,41 @@ describe("Acceso", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("No se pudo conectar con el servidor");
   });
 });
+
+describe("Acceso: validación en tiempo real", () => {
+  it("ingresar con el formulario vacío marca los dos campos y no llama al servidor", async () => {
+    const fetchFalso = vi.spyOn(globalThis, "fetch");
+    renderizarAcceso(vi.fn());
+
+    await userEvent.click(screen.getByRole("button", { name: "Ingresar" }));
+
+    expect(screen.getByText("Ingresa tu correo")).toBeInTheDocument();
+    expect(screen.getByText("Ingresa tu contraseña")).toBeInTheDocument();
+    expect(screen.getByLabelText("Contraseña")).toHaveAttribute("aria-invalid", "true");
+    expect(fetchFalso).not.toHaveBeenCalled();
+  });
+
+  it("el error del correo aparece al salir del campo y se quita apenas se corrige", async () => {
+    renderizarAcceso(vi.fn());
+    const correo = screen.getByLabelText("Correo");
+
+    await userEvent.type(correo, "admin@ferreteria");
+    expect(correo).not.toHaveClass("is-invalid");     // mientras escribe por primera vez, sin error
+
+    await userEvent.tab();
+    expect(screen.getByText(/Formato de correo inválido/)).toBeInTheDocument();
+
+    await userEvent.type(correo, ".cl");
+    expect(screen.queryByText(/Formato de correo inválido/)).not.toBeInTheDocument();
+  });
+
+  it("un correo mal escrito no llega al servidor", async () => {
+    const fetchFalso = vi.spyOn(globalThis, "fetch");
+    renderizarAcceso(vi.fn());
+
+    await ingresar("admin.ferreteria.cl", "Maestros2026");
+
+    expect(screen.getByText(/Formato de correo inválido/)).toBeInTheDocument();
+    expect(fetchFalso).not.toHaveBeenCalled();
+  });
+});
