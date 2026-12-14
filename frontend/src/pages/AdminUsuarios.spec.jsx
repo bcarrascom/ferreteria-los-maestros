@@ -52,6 +52,15 @@ function renderizarAdmin() {
   render(<AdminUsuarios usuarioActual={{ id: 1, nombre: "Alex Muñoz Herrera", rol: "ADMINISTRADOR" }} />);
 }
 
+// Llena el formulario de nueva cuenta con datos que pasan la validación del front
+async function llenarNuevaCuenta({ nombre = "Pedro", correo = "pedro@ferreteria.cl" } = {}) {
+  await userEvent.type(screen.getByLabelText("RUT"), "12345678-5");
+  await userEvent.type(screen.getByLabelText("Nombre"), nombre);
+  await userEvent.type(screen.getByLabelText("Apellidos"), "Pérez");
+  await userEvent.type(screen.getByLabelText("Correo"), correo);
+  await userEvent.type(screen.getByLabelText("Contraseña"), "Clave2026x");
+}
+
 describe("AdminUsuarios", () => {
   it("muestra los usuarios que entrega el backend", async () => {
     backendFalso();
@@ -74,11 +83,7 @@ describe("AdminUsuarios", () => {
     renderizarAdmin();
     await screen.findByRole("row", { name: /Camila/ });
 
-    await userEvent.type(screen.getByLabelText("RUT"), "12345678-5");
-    await userEvent.type(screen.getByLabelText("Nombre"), "Pedro");
-    await userEvent.type(screen.getByLabelText("Apellidos"), "Pérez");
-    await userEvent.type(screen.getByLabelText("Correo"), "pedro@ferreteria.cl");
-    await userEvent.type(screen.getByLabelText("Contraseña"), "Clave2026x");
+    await llenarNuevaCuenta();
     await userEvent.selectOptions(screen.getByLabelText("Rol"), "VENDEDOR");
     await userEvent.click(screen.getByRole("button", { name: "Crear" }));
 
@@ -94,25 +99,69 @@ describe("AdminUsuarios", () => {
     renderizarAdmin();
     await screen.findByRole("row", { name: /Camila/ });
 
-    await userEvent.type(screen.getByLabelText("Nombre"), "Otra");
-    await userEvent.type(screen.getByLabelText("Correo"), "vendedor@ferreteria.cl");
+    // El formato es correcto, pero que el correo ya exista solo lo sabe el backend
+    await llenarNuevaCuenta({ nombre: "Otra", correo: "vendedor@ferreteria.cl" });
     await userEvent.click(screen.getByRole("button", { name: "Crear" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Ya existe una cuenta con ese correo");
     expect(screen.getByLabelText("Nombre")).toHaveValue("Otra");
   });
 
-  it("los errores de validación aparecen bajo cada campo", async () => {
+  it("los errores de validación del backend aparecen bajo cada campo", async () => {
     vi.spyOn(globalThis, "fetch")
       .mockResolvedValueOnce(respuestaDePrueba(200, usuariosIniciales))
       .mockResolvedValueOnce(respuestaDePrueba(400, { mensaje: "Hay datos inválidos en la solicitud", detalles: { rut: "RUT inválido" } }));
     renderizarAdmin();
     await screen.findByRole("row", { name: /Camila/ });
 
+    await llenarNuevaCuenta();
     await userEvent.click(screen.getByRole("button", { name: "Crear" }));
 
     expect(await screen.findByText("RUT inválido")).toBeInTheDocument();
     expect(screen.getByLabelText("RUT")).toHaveClass("is-invalid");
+  });
+
+  it("crear con el formulario vacío marca los obligatorios y no llama a la API", async () => {
+    const peticiones = backendFalso();
+    renderizarAdmin();
+    await screen.findByRole("row", { name: /Camila/ });
+
+    await userEvent.click(screen.getByRole("button", { name: "Crear" }));
+
+    expect(screen.getByText("Ingresa el RUT")).toBeInTheDocument();
+    expect(screen.getByText("Ingresa una contraseña")).toBeInTheDocument();
+    expect(screen.getByLabelText("Correo")).toHaveClass("is-invalid");
+    expect(peticiones.some((p) => p.metodo === "POST")).toBe(false);
+  });
+
+  it("valida en tiempo real: el error aparece al salir del campo y se quita al corregirlo", async () => {
+    backendFalso();
+    renderizarAdmin();
+    await screen.findByRole("row", { name: /Camila/ });
+    const contrasena = screen.getByLabelText("Contraseña");
+
+    await userEvent.type(contrasena, "Clave");
+    expect(contrasena).not.toHaveClass("is-invalid");     // mientras se escribe por primera vez, sin error
+
+    await userEvent.tab();
+    expect(screen.getByText(/entre 8 y 64 caracteres/)).toBeInTheDocument();
+
+    await userEvent.type(contrasena, "2026x");
+    expect(screen.queryByText(/entre 8 y 64 caracteres/)).not.toBeInTheDocument();
+  });
+
+  it("después de crear una cuenta el formulario queda sin errores marcados", async () => {
+    backendFalso();
+    renderizarAdmin();
+    await screen.findByRole("row", { name: /Camila/ });
+
+    await llenarNuevaCuenta();
+    await userEvent.click(screen.getByRole("button", { name: "Crear" }));
+    await screen.findByText("Se creó la cuenta de Pedro.");
+
+    // Escribir en el formulario limpio no marca error hasta salir del campo
+    await userEvent.type(screen.getByLabelText("Correo"), "a");
+    expect(screen.getByLabelText("Correo")).not.toHaveClass("is-invalid");
   });
 
   it("cambiar el rol manda el usuario completo con la contraseña vacía", async () => {

@@ -2,12 +2,21 @@ import { useEffect, useState } from "react";
 import { Alert, Button, Form } from "react-bootstrap";
 import { actualizarUsuario, crearUsuario, eliminarUsuario, listarUsuarios } from "../api/usuarios";
 import CampoFormulario from "../components/CampoFormulario";
+import { MAXIMOS_CUENTA, validarCampoCuenta, validarCuenta } from "../utils/cuenta";
 import { rolesUsuario } from "../utils/usuarios";
 
 const formularioInicial = { rut: "", nombre: "", apellidos: "", correo: "", password: "", rol: "CLIENTE" };
 
+// maxLength impide escribir más de lo que acepta ms-usuarios
 function Campo(props) {
-  return <CampoFormulario idFormulario="nuevo-usuario" className="col-12 col-md-6 col-lg-4" {...props} />;
+  return (
+    <CampoFormulario
+      idFormulario="nuevo-usuario"
+      className="col-12 col-md-6 col-lg-4"
+      maxLength={MAXIMOS_CUENTA[props.nombre]}
+      {...props}
+    />
+  );
 }
 
 // Administración de usuarios contra ms-usuarios: cada cambio llama a la API y luego recarga la lista.
@@ -18,6 +27,7 @@ function AdminUsuarios({ usuarioActual }) {
   const [version, setVersion] = useState(0);        // al cambiar, se vuelve a pedir la lista
   const [datos, setDatos] = useState(formularioInicial);
   const [errores, setErrores] = useState({});
+  const [tocados, setTocados] = useState({});
   const [error, setError] = useState("");
   const [aviso, setAviso] = useState("");
 
@@ -32,9 +42,20 @@ function AdminUsuarios({ usuarioActual }) {
     };
   }, [version]);
 
+  // Validación en tiempo real, igual que en Registro: al salir del campo y, desde ahí, en cada tecla
   function cambiar(evento) {
     const { name, value } = evento.target;
-    setDatos({ ...datos, [name]: value });
+    const nuevos = { ...datos, [name]: value };
+    setDatos(nuevos);
+    if (tocados[name]) {
+      setErrores({ ...errores, [name]: validarCampoCuenta(name, nuevos) });
+    }
+  }
+
+  function salir(evento) {
+    const { name } = evento.target;
+    setTocados({ ...tocados, [name]: true });
+    setErrores({ ...errores, [name]: validarCampoCuenta(name, datos) });
   }
 
   // Ejecuta una llamada a la API, muestra el resultado y recarga la lista
@@ -55,10 +76,20 @@ function AdminUsuarios({ usuarioActual }) {
 
   async function crear(evento) {
     evento.preventDefault();
-    setErrores({});
+
+    // Se revisan todos los campos antes de llamar a la API. El rol siempre tiene un valor elegido.
+    const encontrados = validarCuenta(datos);
+    setErrores(encontrados);
+    setTocados(Object.fromEntries(Object.keys(datos).map((campo) => [campo, true])));
+    if (Object.keys(encontrados).length > 0) {
+      return;
+    }
+
     const creado = await ejecutar(() => crearUsuario({ ...datos, activo: true }), `Se creó la cuenta de ${datos.nombre}.`);
     if (creado) {
+      // Formulario limpio y sin errores para la siguiente cuenta
       setDatos(formularioInicial);
+      setTocados({});
     }
   }
 
@@ -74,7 +105,7 @@ function AdminUsuarios({ usuarioActual }) {
     ejecutar(() => eliminarUsuario(usuario.id), `Se eliminó la cuenta de ${usuario.nombre}.`);
   }
 
-  const propiedades = { datos, errores, alCambiar: cambiar };
+  const propiedades = { datos, errores, alCambiar: cambiar, alSalir: salir };
 
   return (
     <section className="container py-5" aria-labelledby="titulo-usuarios">
@@ -85,11 +116,11 @@ function AdminUsuarios({ usuarioActual }) {
 
       <h2 className="h5">Nueva cuenta</h2>
       <Form onSubmit={crear} noValidate className="row g-3 mb-5">
-        <Campo nombre="rut" etiqueta="RUT" {...propiedades} />
+        <Campo nombre="rut" etiqueta="RUT" ayuda="Por ejemplo 12345678-5" {...propiedades} />
         <Campo nombre="nombre" etiqueta="Nombre" {...propiedades} />
         <Campo nombre="apellidos" etiqueta="Apellidos" {...propiedades} />
         <Campo nombre="correo" etiqueta="Correo" tipo="email" {...propiedades} />
-        <Campo nombre="password" etiqueta="Contraseña" tipo="password" autoComplete="new-password" {...propiedades} />
+        <Campo nombre="password" etiqueta="Contraseña" tipo="password" autoComplete="new-password" ayuda="8 a 64 caracteres, con letras y números" {...propiedades} />
         <Form.Group className="col-12 col-md-6 col-lg-2" controlId="nuevo-usuario-rol">
           <Form.Label>Rol</Form.Label>
           <Form.Select name="rol" value={datos.rol} onChange={cambiar}>
