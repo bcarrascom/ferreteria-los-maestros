@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Alert, Button, Form } from "react-bootstrap";
 import { actualizarUsuario, crearUsuario, eliminarUsuario, listarUsuarios } from "../api/usuarios";
 import CampoFormulario from "../components/CampoFormulario";
+import ModalConfirmacion from "../components/ModalConfirmacion";
 import { MAXIMOS_CUENTA, validarCampoCuenta, validarCuenta } from "../utils/cuenta";
 import { rolesUsuario } from "../utils/usuarios";
 
@@ -30,6 +31,8 @@ function AdminUsuarios({ usuarioActual }) {
   const [tocados, setTocados] = useState({});
   const [error, setError] = useState("");
   const [aviso, setAviso] = useState("");
+  const [porEliminar, setPorEliminar] = useState(null);   // usuario a confirmar; null = modal cerrado
+  const [procesando, setProcesando] = useState(false);
 
   useEffect(() => {
     let vigente = true;      // si la vista se cierra antes de que responda, no se actualiza el estado
@@ -98,11 +101,13 @@ function AdminUsuarios({ usuarioActual }) {
     ejecutar(() => actualizarUsuario(usuario.id, { ...usuario, rol, password: "" }), `${usuario.nombre} ahora es ${rol}.`);
   }
 
-  function eliminar(usuario) {
-    if (!window.confirm(`¿Eliminar la cuenta de ${usuario.nombre} ${usuario.apellidos}? No se puede deshacer.`)) {
-      return;
-    }
-    ejecutar(() => eliminarUsuario(usuario.id), `Se eliminó la cuenta de ${usuario.nombre}.`);
+  // Se llama desde el botón "Eliminar" del modal. Mientras la API responde, los botones del modal
+  // quedan deshabilitados (procesando) para que un doble clic no mande dos DELETE.
+  async function confirmarEliminacion() {
+    setProcesando(true);
+    await ejecutar(() => eliminarUsuario(porEliminar.id), `Se eliminó la cuenta de ${porEliminar.nombre}.`);
+    setProcesando(false);
+    setPorEliminar(null);
   }
 
   const propiedades = { datos, errores, alCambiar: cambiar, alSalir: salir };
@@ -157,7 +162,7 @@ function AdminUsuarios({ usuarioActual }) {
                       </Form.Select>
                     </td>
                     <td>
-                      <Button variant="outline-danger" size="sm" disabled={esPropia} onClick={() => eliminar(usuario)}>
+                      <Button variant="outline-danger" size="sm" disabled={esPropia} onClick={() => setPorEliminar(usuario)}>
                         Eliminar
                       </Button>
                     </td>
@@ -171,6 +176,16 @@ function AdminUsuarios({ usuarioActual }) {
       <p className="small text-body-secondary">
         No puedes cambiar el rol ni eliminar la cuenta con la que iniciaste sesión.
       </p>
+
+      <ModalConfirmacion
+        mostrar={porEliminar !== null}
+        titulo="Eliminar cuenta"
+        texto={`¿Eliminar la cuenta de ${porEliminar?.nombre} ${porEliminar?.apellidos}? No se puede deshacer.`}
+        textoBoton="Eliminar cuenta"
+        procesando={procesando}
+        alConfirmar={confirmarEliminacion}
+        alCancelar={() => setPorEliminar(null)}
+      />
     </section>
   );
 }

@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { respuestaDePrueba } from "../test/tokens";
 import AdminUsuarios from "./AdminUsuarios";
@@ -177,28 +177,50 @@ describe("AdminUsuarios", () => {
     expect(screen.getByLabelText("Rol de Camila")).toHaveValue("VENDEDOR");
   });
 
-  it("eliminar pide confirmación y quita la fila", async () => {
+  it("eliminar pide confirmación en un modal y quita la fila", async () => {
     const peticiones = backendFalso();
-    vi.spyOn(window, "confirm").mockReturnValue(true);
     renderizarAdmin();
 
     const fila = await screen.findByRole("row", { name: /Valentina/ });
     await userEvent.click(within(fila).getByRole("button", { name: "Eliminar" }));
+
+    // Abrir el modal todavía no llama a la API
+    expect(screen.getByRole("dialog")).toHaveTextContent("¿Eliminar la cuenta de Valentina Soto Pizarro?");
+    expect(peticiones.some((p) => p.metodo === "DELETE")).toBe(false);
+
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Eliminar cuenta" }));
 
     expect(await screen.findByText("Se eliminó la cuenta de Valentina.")).toBeInTheDocument();
     expect(screen.queryByRole("row", { name: /Valentina/ })).not.toBeInTheDocument();
     expect(peticiones.find((p) => p.metodo === "DELETE").ruta).toBe("/api/v1/usuarios/2");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
-  it("si no se confirma, no elimina", async () => {
+  it("Cancelar en el modal lo cierra sin eliminar", async () => {
     const peticiones = backendFalso();
-    vi.spyOn(window, "confirm").mockReturnValue(false);
     renderizarAdmin();
 
     const fila = await screen.findByRole("row", { name: /Valentina/ });
     await userEvent.click(within(fila).getByRole("button", { name: "Eliminar" }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancelar" }));
 
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(peticiones.some((p) => p.metodo === "DELETE")).toBe(false);
+    expect(screen.getByRole("row", { name: /Valentina/ })).toBeInTheDocument();
+  });
+
+  it("si el backend no deja eliminar, muestra su mensaje y cierra el modal", async () => {
+    vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(respuestaDePrueba(200, usuariosIniciales))
+      .mockResolvedValueOnce(respuestaDePrueba(409, { mensaje: "No se puede eliminar al último administrador" }));
+    renderizarAdmin();
+
+    const fila = await screen.findByRole("row", { name: /Valentina/ });
+    await userEvent.click(within(fila).getByRole("button", { name: "Eliminar" }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Eliminar cuenta" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("No se puede eliminar al último administrador");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
   it("no deja cambiar ni eliminar la propia cuenta", async () => {
