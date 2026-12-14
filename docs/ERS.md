@@ -229,7 +229,7 @@ Prioridad: **Alta** (indispensable para el negocio o la evaluación), **Media** 
 
 | ID | Requisito |
 |---|---|
-| RNF-14 | Los formularios validan en tiempo real: cada campo se revisa al salir de él y desde ese momento en cada tecla; los mensajes aparecen junto al campo. |
+| RNF-14 | Los formularios validan en tiempo real: cada campo se revisa al salir de él y desde ese momento en cada tecla; los mensajes aparecen junto al campo. Al enviar se revisan todos los campos y, si hay errores, no se llama al servidor. |
 | RNF-15 | Cada campo tiene una etiqueta asociada, `autocomplete` cuando corresponde, y usa `aria-invalid` y `aria-describedby` para que los lectores de pantalla anuncien la ayuda y el error. |
 | RNF-16 | Las imágenes tienen texto alternativo y el video embebido tiene título. |
 | RNF-17 | Los mensajes de error del servidor se muestran al usuario en español y en contexto. |
@@ -263,7 +263,7 @@ Prioridad: **Alta** (indispensable para el negocio o la evaluación), **Media** 
 |---|---|
 | RNF-26 | Cada microservicio sigue capas separadas: controller (sin lógica), service (reglas de negocio y transacciones), repository, model, dto, security, config y exception. |
 | RNF-27 | Los tres microservicios responden los errores con el mismo formato JSON (`timestamp`, `status`, `error`, `mensaje`, `ruta` y `detalles` en errores de validación). |
-| RNF-28 | El frontend tiene pruebas unitarias de renderizado, renderizado condicional, props, estado y eventos (Vitest y Testing Library). Al cierre: 328 pruebas en 57 archivos, con 99% de cobertura de sentencias. |
+| RNF-28 | El frontend tiene pruebas unitarias de renderizado, renderizado condicional, props, estado y eventos (Vitest y Testing Library). Al cierre: 337 pruebas en 58 archivos, con 99% de cobertura de sentencias. |
 | RNF-29 | Cada microservicio tiene pruebas con JUnit 5 y Mockito (242 pruebas en total). |
 | RNF-30 | Los endpoints están versionados (`/api/v1/...`) y documentados con Swagger en cada microservicio. |
 
@@ -314,12 +314,12 @@ Todas las validaciones se aplican en el frontend, para avisar mientras se escrib
 
 ### 6.2 Inicio de sesión (`/acceso`)
 
-| Campo | Reglas |
-|---|---|
-| Correo | Obligatorio, tipo email. |
-| Contraseña | Obligatoria. |
+| Campo | Reglas | Autocomplete |
+|---|---|---|
+| Correo | Obligatorio; formato nombre@dominio.cl; máximo 120 caracteres. | email |
+| Contraseña | Obligatoria. | current-password |
 
-Si las credenciales no corresponden, se muestra el mensaje genérico del servidor (RNF-04).
+Con un campo vacío o un correo mal escrito no se llama al servidor. A la contraseña no se le aplica la regla del registro (8 a 64 caracteres): al ingresar solo importa si coincide con la guardada, y eso lo decide el servidor. Si las credenciales no corresponden, se muestra el mensaje genérico del servidor (RNF-04).
 
 ### 6.3 Compra como invitado (`/checkout`)
 
@@ -597,7 +597,7 @@ Códigos de estado usados: 200, 201 (con cabecera `Location`), 204, 400 (validac
 | RF-03 | `DetalleProducto` | `GET /productos` (catálogo ya cargado) |
 | RF-06 a RF-09 | `Carrito`, `FilaCarrito`, `utils/carrito.js` | — (localStorage) |
 | RF-10 | `Registro`, `utils/cuenta.js` | `POST /auth/registro` |
-| RF-11 a RF-13 | `Acceso`, `utils/sesion.js`, `api/cliente.js` | `POST /auth/login`, `POST /auth/refresh` |
+| RF-11 a RF-13 | `Acceso`, `utils/acceso.js`, `utils/sesion.js`, `api/cliente.js` | `POST /auth/login`, `POST /auth/refresh` |
 | RF-14 | `Navegacion`, `RutaProtegida`, `AccesoRestringido` | 401 y 403 en todos los servicios |
 | RF-15 a RF-18 | `Checkout`, `CompraExitosa`, `CompraFallida`, `utils/comprador.js` | `POST /boletas`, `GET /usuarios/me` |
 | RF-19 | `PanelComprador`, `MisCompras` | `GET /usuarios/me`, `GET /boletas/mias` |
