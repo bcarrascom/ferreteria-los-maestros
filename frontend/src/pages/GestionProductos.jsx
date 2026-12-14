@@ -3,6 +3,7 @@ import { Alert, Badge, Button, Form } from "react-bootstrap";
 import { listarCategorias } from "../api/categorias";
 import { actualizarProducto, crearProducto, eliminarProducto } from "../api/productos";
 import CampoFormulario from "../components/CampoFormulario";
+import ModalConfirmacion from "../components/ModalConfirmacion";
 import { formatearPrecio } from "../utils/precio";
 
 const formularioInicial = {
@@ -50,6 +51,7 @@ function GestionProductos({ productos, alCambiarCatalogo }) {
   const [error, setError] = useState("");
   const [aviso, setAviso] = useState("");
   const [guardando, setGuardando] = useState(false);
+  const [porEliminar, setPorEliminar] = useState(null);   // producto a confirmar; null = modal cerrado
 
   // Las categorías vienen de la API: el backend pide categoriaId, no el nombre
   useEffect(() => {
@@ -125,14 +127,14 @@ function GestionProductos({ productos, alCambiarCatalogo }) {
     setError("");
   }
 
-  async function eliminar(producto) {
-    if (!window.confirm(`¿Eliminar ${producto.nombre_producto}?`)) {
-      return;
-    }
+  // Se llama desde el botón del modal. Mientras la API responde, "guardando" deshabilita sus botones.
+  async function confirmarEliminacion() {
+    const producto = porEliminar;
     const eliminado = await ejecutar(() => eliminarProducto(producto.codigo), "Producto eliminado del catálogo.");
     if (eliminado && codigoEditando === producto.codigo) {
       limpiarFormulario();
     }
+    setPorEliminar(null);
   }
 
   const propiedadesCampo = { datos, errores, alCambiar: cambiar };
@@ -221,7 +223,7 @@ function GestionProductos({ productos, alCambiarCatalogo }) {
                 <td>
                   <div className="d-flex gap-2">
                     <Button size="sm" variant="outline-primary" onClick={() => editar(producto)}>Editar</Button>
-                    <Button size="sm" variant="outline-danger" disabled={guardando} onClick={() => eliminar(producto)}>
+                    <Button size="sm" variant="outline-danger" disabled={guardando} onClick={() => setPorEliminar(producto)}>
                       Eliminar
                     </Button>
                   </div>
@@ -231,6 +233,16 @@ function GestionProductos({ productos, alCambiarCatalogo }) {
           </tbody>
         </table>
       </div>
+
+      <ModalConfirmacion
+        mostrar={porEliminar !== null}
+        titulo="Eliminar producto"
+        texto={`¿Eliminar ${porEliminar?.nombre_producto} (${porEliminar?.codigo}) del catálogo? No se puede deshacer.`}
+        textoBoton="Eliminar producto"
+        procesando={guardando}
+        alConfirmar={confirmarEliminacion}
+        alCancelar={() => setPorEliminar(null)}
+      />
     </section>
   );
 }
