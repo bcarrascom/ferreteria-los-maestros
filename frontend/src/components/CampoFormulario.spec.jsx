@@ -65,4 +65,38 @@ describe("CampoFormulario", () => {
     expect(alCambiar).toHaveBeenCalled();
     expect(alSalir).toHaveBeenCalledTimes(1);
   });
+
+  it("si el foco pasa al botón de enviar no llama a alSalir (el envío valida todo)", async () => {
+    const alSalir = vi.fn();
+    render(
+      <form>
+        <CampoFormulario
+          nombre="correo" etiqueta="Correo" datos={{ correo: "" }} errores={{}}
+          alCambiar={vi.fn()} alSalir={alSalir} idFormulario="prueba"
+        />
+        <button type="button">Otro botón</button>
+        <button type="submit">Enviar</button>
+      </form>
+    );
+    const campo = screen.getByLabelText("Correo");
+
+    // Hacia el botón de enviar: no valida
+    await userEvent.click(campo);
+    await userEvent.click(screen.getByRole("button", { name: "Enviar" }));
+    expect(alSalir).not.toHaveBeenCalled();
+
+    // Hacia otro botón: sí valida
+    await userEvent.click(campo);
+    await userEvent.click(screen.getByRole("button", { name: "Otro botón" }));
+    expect(alSalir).toHaveBeenCalledTimes(1);
+  });
+
+  it("sin alSalir, salir del campo no falla", async () => {
+    const campo = renderizarCampo();
+
+    await userEvent.click(campo);
+    await userEvent.tab();
+
+    expect(campo).not.toHaveFocus();
+  });
 });
