@@ -6,8 +6,6 @@
 **Fecha de creación:** 14 de diciembre de 2026
 **Dirección de la tienda:** http://3.233.38.31/
 
-> **Evidencia de la documentación.** Cada imagen de este manual se documenta con número ("Figura N"), título, imagen con borde negro de 1 px y una nota debajo. En este borrador cada figura indica el archivo de captura que se inserta en el documento Word.
-
 ---
 
 ## Índice
@@ -123,7 +121,7 @@ Esta sección es solo para quien instala el sistema; los usuarios de la tienda p
 6. Para actualizar después de un cambio: `git pull` y de nuevo `sudo docker compose up -d --build`.
 
 **Figura 2.** Contenedores del sistema en ejecución.
-*Archivo: `i10-ec2-docker-ps.png` (por tomar)*
+*Archivo: `i10-ec2-docker-ps.png`*
 *Nota: el comando `sudo docker compose ps` muestra los cinco contenedores en ejecución: MySQL, ms-usuarios, ms-catalogo, ms-ventas y nginx.*
 
 ---
@@ -558,7 +556,7 @@ Para consultas sobre productos o pedidos: teléfono +56 9 1234 5678, correo cont
 | Figura | Título | Archivo |
 |---|---|---|
 | 1 | Página de inicio de la tienda | m01-inicio.png |
-| 2 | Contenedores del sistema en ejecución | i10-ec2-docker-ps.png (por tomar) |
+| 2 | Contenedores del sistema en ejecución | i10-ec2-docker-ps.png |
 | 3 | Página de inicio en un celular | m02a-inicio-celular.png |
 | 4 | Menú desplegado en un celular | m02b-menu-celular.png |
 | 5 | Formulario de registro con errores | m03-registro-errores.png |

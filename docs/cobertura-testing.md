@@ -153,7 +153,6 @@ Las pruebas del backend usan H2 en memoria y no necesitan MySQL ni Docker.
 ### 5.3 Ejemplo comentado
 
 **Figura 1.** Prueba de evento de `TarjetaProducto`.
-*(En el documento Word se inserta como imagen con borde negro de 1 px.)*
 
 ```jsx
 it("al hacer clic en Agregar entrega su producto", async () => {
@@ -171,7 +170,6 @@ it("al hacer clic en Agregar entrega su producto", async () => {
 ### 5.4 Cómo se simula el backend
 
 **Figura 2.** Simulación de una respuesta del backend con `vi.spyOn`.
-*(En el documento Word se inserta como imagen con borde negro de 1 px.)*
 
 ```jsx
 vi.spyOn(globalThis, "fetch").mockResolvedValue(
@@ -197,7 +195,8 @@ Medido con `npm run coverage` (Vitest 5 y V8). Se mide todo `src/`, excepto los 
 | Líneas | 960 | 964 | 99,6% |
 
 **Figura 3.** Reporte de cobertura del frontend (`frontend/coverage/index.html`).
-*(Captura `c01-cobertura-front-html`; en el documento Word se inserta con borde negro de 1 px.)*
+*Archivo: `c01-cobertura-front-html.png`*
+*Nota: reporte HTML que genera `npm run coverage`. Cada fila es una carpeta de `src/` con sus porcentajes de sentencias, ramas, funciones y líneas; el verde indica cobertura alta.*
 
 ### 6.2 Cobertura por carpeta
 
@@ -304,7 +303,8 @@ Medido con `mvnw.cmd test` y JaCoCo 0.8.13 en cada microservicio. Las 242 prueba
 | client y util | — | — | 88,2% y 100% |
 
 **Figura 4.** Reporte de JaCoCo de un microservicio (`target/site/jacoco/index.html`).
-*(En el documento Word se inserta como imagen con borde negro de 1 px.)*
+*Archivo: `c02-jacoco-ms-ventas.png`*
+*Nota: reporte de JaCoCo de ms-ventas, generado con el comando de la sección 4. Muestra la cobertura de instrucciones y ramas por paquete; los otros dos servicios generan el mismo reporte en su carpeta `target/site/jacoco/`.*
 
 ### 8.4 Análisis de lo no cubierto en el backend
 

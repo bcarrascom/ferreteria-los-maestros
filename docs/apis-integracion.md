@@ -75,7 +75,7 @@ ms-catalogo ──> MySQL db_catalogo
 ms-ventas   ──> MySQL db_ventas
 ```
 
-*Nota: el diagrama se inserta en el Word como imagen con borde negro de 1 px. nginx es el único punto de entrada. Como el frontend y la API comparten el mismo origen, el navegador no aplica restricciones de CORS.*
+*Nota: nginx es el único punto de entrada. Como el frontend y la API comparten el mismo origen, el navegador no aplica restricciones de CORS.*
 
 ### 3.2 Componentes
 
@@ -111,7 +111,7 @@ db_usuarios                 db_catalogo                          db_ventas
 ┌──────────────┐            ┌──────────────┐                     ┌────────────────┐
 │ USUARIO      │            │ CATEGORIA    │                     │ BOLETA         │
 │ PK id        │            │ PK id        │                     │ PK id          │
-│ rut (único)  │            │ nombre (único│                     │ fecha          │
+│ rut (único)  │            │ nombre(único)│                     │ fecha          │
 │ correo(único)│            │ descripcion  │                     │ usuario_id ┄┄┄┄┼┄┄> USUARIO.id (lógica, nulo si invitado)
 │ password     │            └──────┬───────┘                     │ nombre_cliente │
 │ rol, activo  │                   │ 1:N                         │ correo_cliente │
@@ -128,7 +128,7 @@ db_usuarios                 db_catalogo                          db_ventas
                                                                          └────────────────┘
 ```
 
-*Nota: las líneas continuas son claves foráneas dentro de un esquema y las punteadas son referencias lógicas entre esquemas, sin clave foránea. En el Word se inserta como imagen con borde negro de 1 px. El detalle de cada columna está en el ERS, sección 9.*
+*Nota: las líneas continuas son claves foráneas dentro de un esquema y las punteadas son referencias lógicas entre esquemas, sin clave foránea. El detalle de cada columna está en el ERS, sección 9.*
 
 ### 4.2 Tablas
 
@@ -435,36 +435,77 @@ Las compras correctas (invitado y cliente), los cambios de estado, la anulación
 
 ## 8. Verificación visual (capturas)
 
-Cada captura se inserta en el Word con número de figura, título, borde negro de 1 px y una nota debajo que explica lo que muestra. Se toman todas juntas en una pasada final con el sistema desplegado y el código congelado.
+Las capturas se tomaron el 16 de diciembre de 2026 sobre el sistema desplegado en AWS, con el código final. Las de Swagger muestran la API por sí sola; las del navegador muestran la comunicación entre el frontend y la API en las herramientas de desarrollador de Firefox (F12 → pestaña **Red**, filtro **XHR**, con "Persistir registros" activado para que las peticiones no se borren al cambiar de página).
 
-### 8.1 Swagger (capturas existentes)
+### 8.1 La API documentada en Swagger
 
-| Figura | Archivo | Título | Nota |
-|---|---|---|---|
-| 3 | `a01-swagger-usuarios.png` | Swagger de ms-usuarios | Endpoints de autenticación y usuarios, con el candado en los que requieren token. |
-| 4 | `a02-swagger-catalogo.png` | Swagger de ms-catalogo | Endpoints de categorías, productos y stock interno. |
-| 5 | `a03-swagger-ventas.png` | Swagger de ms-ventas | Endpoints de boletas y órdenes. |
-| 6 | `a04-swagger-producto-200.png` | Prueba exitosa desde Swagger | `GET /productos/HE001` responde 200 con el producto. |
-| 7 | `a05-swagger-producto-404.png` | Prueba con error desde Swagger | `GET /productos/NOEXISTE` responde 404 con el formato de error común. |
+**Figura 3.** Swagger de ms-usuarios.
+*Archivo: `a01-swagger-usuarios.png`*
+*Nota: endpoints de autenticación y de usuarios en `http://3.233.38.31:8081/swagger-ui.html`. Los que requieren token muestran un candado.*
 
-### 8.2 Comunicación vista desde el navegador (por tomar)
+**Figura 4.** Swagger de ms-catalogo.
+*Archivo: `a02-swagger-catalogo.png`*
+*Nota: endpoints de categorías, productos y stock interno en `http://3.233.38.31:8082/swagger-ui.html`.*
 
-Se toman con las herramientas de desarrollador del navegador (F12 → pestaña Network → filtro Fetch/XHR, con "Preserve log" activado).
+**Figura 5.** Swagger de ms-ventas.
+*Archivo: `a03-swagger-ventas.png`*
+*Nota: endpoints de boletas y órdenes en `http://3.233.38.31:8083/swagger-ui.html`.*
 
-| Figura | Archivo | Qué capturar | Nota que la acompaña |
-|---|---|---|---|
-| 8 | `i01-network-login.png` | Iniciar sesión como cliente y seleccionar `login`: pestaña Response. | La respuesta trae el access token y el refresh token. |
-| 9 | `i02-network-token.png` | Con sesión, seleccionar `me` (Mi cuenta): pestaña Headers. | El header `Authorization: Bearer ...` que agrega `pedir()` en cada petición. |
-| 10 | `i03-network-compra-payload.png` | Confirmar una compra y seleccionar `boletas`: pestaña Payload. | El frontend envía solo códigos y cantidades, nunca precios. |
-| 11 | `i04-network-compra-201.png` | La misma petición: pestaña Response. | 201 con la boleta: precios y total calculados por ms-ventas. |
-| 12 | `i05-compra-exitosa.png` | La página de compra exitosa con el mismo número de boleta. | La interfaz muestra lo que devolvió el backend. |
-| 13 | `i06-network-compra-409.png` | Comprar más unidades que el stock (cambiar la cantidad en el carrito): Response de `boletas`. | 409 con el mensaje de stock insuficiente. |
-| 14 | `i07-compra-fallida.png` | La página de compra fallida con ese mensaje. | El error del backend llega al usuario y el carrito se mantiene. |
-| 15 | `i08-network-renovacion.png` | Alterar una letra de la firma del access token en Application → Local Storage, y navegar a Mi cuenta. | La secuencia `me` 401 → `refresh` 200 → `me` 200: la sesión se renueva sola. |
-| 16 | `i09-network-403.png` | Iniciar sesión como vendedor y abrir en otra pestaña `http://3.233.38.31/api/v1/usuarios` (sin token) o desde Swagger con el token del vendedor. | 401 sin token o 403 con el rol vendedor: el backend protege aunque se salte la interfaz. |
-| 17 | `i10-ec2-docker-ps.png` | En el EC2, `sudo docker compose ps` dentro de `despliegue/`. | Los 5 contenedores (MySQL, los 3 microservicios y nginx) en ejecución; MySQL en estado `healthy`, porque los servicios Java esperan esa señal para arrancar. |
+**Figura 6.** Prueba exitosa desde Swagger.
+*Archivo: `a04-swagger-producto-200.png`*
+*Nota: `GET /api/v1/productos/HE001` responde 200 con los datos del producto.*
 
-*Nota para quien toma las capturas: las compras de prueba de las figuras 10 a 12 se anulan después desde Órdenes del administrador, para que el stock vuelva a su valor.*
+**Figura 7.** Prueba con error desde Swagger.
+*Archivo: `a05-swagger-producto-404.png`*
+*Nota: `GET /api/v1/productos/NOEXISTE` responde 404 con el formato de error común de los tres servicios (`timestamp`, `status`, `error`, `mensaje`, `ruta`).*
+
+### 8.2 Inicio de sesión y token
+
+**Figura 8.** Respuesta del inicio de sesión.
+*Archivo: `i01-network-login.png`*
+*Nota: pestaña Respuesta de `POST /api/v1/auth/login` con la cuenta de cliente. ms-usuarios entrega el `accessToken`, el `refreshToken`, el tipo `Bearer` y `expiraEn: 900` (15 minutos). El frontend guarda ambos tokens y lee el nombre y el rol desde el access token.*
+
+**Figura 9.** Token enviado en una petición autenticada.
+*Archivo: `i02-network-token.png`*
+*Nota: cabeceras de `GET /api/v1/usuarios/me` al abrir Mi cuenta. En "Cabeceras de la petición" aparece `Authorization: Bearer eyJ...`, que `pedir()` agrega a cada petición con sesión.*
+
+### 8.3 Compra exitosa
+
+**Figura 10.** Datos que envía el frontend al comprar.
+*Archivo: `i03-network-compra-payload.png`*
+*Nota: pestaña Solicitud de `POST /api/v1/boletas`. El cuerpo lleva solo `codigo` y `cantidad` de cada producto (un destornillador plano, `HM003`), sin precios ni totales: el frontend no puede fijar lo que se cobra.*
+
+**Figura 11.** Boleta creada por el backend.
+*Archivo: `i04-network-compra-201.png`*
+*Nota: la misma petición responde 201 con la boleta N° 8. El `precioUnitario`, el `subtotal` y el `total` ($1.990) los calculó ms-ventas con los precios de ms-catalogo, y los datos del comprador salieron del token, porque la compra la hizo un cliente con sesión.*
+
+**Figura 12.** Página de compra realizada.
+*Archivo: `i05-compra-exitosa.png`*
+*Nota: el frontend muestra la boleta N° 8 con los precios y el total que devolvió el backend, los mismos de la Figura 11, y no los que tenía el carrito.*
+
+### 8.4 Compra rechazada por stock
+
+**Figura 13.** Respuesta 409 por stock insuficiente.
+*Archivo: `i06-network-compra-409.png`*
+*Nota: para forzar el error se pidieron 50 unidades de `HE004` cuando había 4. ms-catalogo rechaza el descuento atómico y ms-ventas responde 409 con "Stock insuficiente para HE004: solicitado 50, disponible 4". No se descuenta nada.*
+
+**Figura 14.** Página de compra fallida.
+*Archivo: `i07-compra-fallida.png`*
+*Nota: el mensaje del backend llega tal cual al usuario. El carrito no se vacía, para que pueda ajustar la cantidad y reintentar.*
+
+### 8.5 Renovación de la sesión y protección de la API
+
+**Figura 15.** Renovación automática del token.
+*Archivo: `i08-network-renovacion.png`*
+*Nota: se alteró una letra de la firma del access token guardado en el navegador. `GET /usuarios/me` responde 401; `pedir()` llama a `POST /api/v1/auth/refresh`, que responde 200 con un par nuevo, y repite la petición, que ahora responde 200. Más abajo en la lista, `mias` y `me` reciben 401 al mismo tiempo y esperan una sola renovación, en vez de pedir dos.*
+
+**Figura 16.** La API rechaza una petición sin token.
+*Archivo: `i09-api-sin-token-401.png`*
+*Nota: `http://3.233.38.31/api/v1/usuarios` abierto directo en el navegador, sin pasar por el frontend ni enviar token. ms-usuarios responde 401 "Debes iniciar sesión": la seguridad está en el backend y no depende de que el frontend oculte opciones.*
+
+**Figura 17.** Contenedores del sistema en el servidor.
+*Archivo: `i10-ec2-docker-ps.png`*
+*Nota: `sudo docker compose ps` en la instancia EC2. Los cinco contenedores (MySQL, ms-usuarios, ms-catalogo, ms-ventas y nginx) están en ejecución y MySQL en estado `healthy`, la señal que esperan los servicios Java para arrancar.*
 
 ---
 
