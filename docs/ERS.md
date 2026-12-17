@@ -395,7 +395,6 @@ El Anexo 1 define validaciones para cada vista y permite "la adición de reglas 
 ### 8.1 Vista general
 
 **Figura 1.** Arquitectura del sistema desplegado.
-*(En el documento Word se inserta como imagen con borde negro de 1 px.)*
 
 ```
 Navegador ──> nginx :80 ──┬── /                                      → frontend compilado (React)
@@ -449,9 +448,30 @@ ms-ventas   ──> MySQL db_ventas
 ## 9. Modelo de datos
 
 **Figura 2.** Modelo de datos por microservicio.
-*(En el documento Word se inserta como imagen con borde negro de 1 px.)*
 
-Las líneas continuas son claves foráneas dentro de un mismo esquema; las referencias entre esquemas son lógicas, sin clave foránea.
+```
+db_usuarios                 db_catalogo                          db_ventas
+┌──────────────┐            ┌──────────────┐                     ┌────────────────┐
+│ USUARIO      │            │ CATEGORIA    │                     │ BOLETA         │
+│ PK id        │            │ PK id        │                     │ PK id          │
+│ rut (único)  │            │ nombre(único)│                     │ fecha          │
+│ correo(único)│            │ descripcion  │                     │ usuario_id ┄┄┄┄┼┄┄> USUARIO.id (lógica, nulo si invitado)
+│ password     │            └──────┬───────┘                     │ nombre_cliente │
+│ rol, activo  │                   │ 1:N                         │ correo_cliente │
+│ ...          │            ┌──────┴───────┐                     │ total, estado  │
+└──────────────┘            │ PRODUCTO     │                     └───────┬────────┘
+                            │ PK id        │                             │ 1:N
+                            │ codigo(único)│<┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐            ┌───────┴────────┐
+                            │ precio_venta │                │            │ DETALLE_BOLETA │
+                            │ stock, ...   │                └┄┄┄┄┄┄┄┄┄┄┄┄┤ producto_codigo│
+                            │ FK categoria │                             │ nombre_producto│
+                            └──────────────┘                             │ precio_unitario│
+                                                                         │ cantidad       │
+                                                                         │ subtotal       │
+                                                                         └────────────────┘
+```
+
+*Nota: las líneas continuas son claves foráneas dentro de un mismo esquema y las punteadas son referencias lógicas entre esquemas, sin clave foránea. El detalle de cada tabla está en las secciones 9.1 a 9.3.*
 
 ### 9.1 Esquema db_usuarios (ms-usuarios)
 
